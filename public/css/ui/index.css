@@ -1,0 +1,19 @@
+@import url("./input.css");
+@import url("./select.css");
+@import url("./checkbox.css");
+@import url("./radio.css");
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ui-input,
+    .ui-textarea,
+    .ui-checkbox-control,
+    .ui-checkbox-control svg,
+    .ui-radio-control,
+    .ui-radio-control::after,
+    .ui-select-trigger,
+    .ui-select-arrow,
+    .ui-select-option {
+        transition: none;
+    }
+}

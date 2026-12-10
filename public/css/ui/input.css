@@ -1,0 +1,56 @@
+.ui-input,
+.ui-textarea {
+    display: block;
+
+    width: 100%;
+    min-height: var(--ui-control-height);
+
+    padding:
+        var(--ui-padding-y) var(--ui-padding-x);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+
+    background: var(--ui-background);
+    color: var(--ui-text);
+
+    font-size: 16px;
+    line-height: 1.5;
+
+    outline: none;
+
+    transition:
+        border-color var(--ui-transition),
+        background var(--ui-transition);
+}
+
+.ui-input:hover,
+.ui-textarea:hover {
+    border-color: var(--ui-border-hover);
+}
+
+.ui-input:focus,
+.ui-textarea:focus {
+    border-color: var(--ui-border-focus);
+}
+
+.ui-input::placeholder,
+.ui-textarea::placeholder {
+    color: var(--ui-placeholder);
+}
+
+.ui-input:disabled,
+.ui-textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ui-textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+.ui-input[aria-invalid="true"],
+.ui-textarea[aria-invalid="true"] {
+    border-color: #C96B72;
+}

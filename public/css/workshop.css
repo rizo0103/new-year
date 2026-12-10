@@ -1,0 +1,392 @@
+/* =========================
+   Workshop Page
+========================= */
+
+.workshop-page {
+    background-image:
+        linear-gradient(rgba(9, 16, 31, 0.76),
+            rgba(9, 16, 31, 0.92)),
+        url("../assets/images/new-year-v.jpg");
+
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.workshop {
+    max-width: 1200px;
+    padding-top: 56px;
+    padding-bottom: 80px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: 15px;
+    color: var(--color-text-secondary);
+
+    transition: color var(--transition);
+}
+
+.back-link:hover {
+    color: var(--color-text);
+}
+
+/* =========================
+   Heading
+========================= */
+
+.workshop-heading {
+    padding-bottom: 32px;
+    margin-bottom: 40px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.workshop-heading h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 400;
+    line-height: 1.1;
+
+    margin-bottom: 18px;
+}
+
+.workshop-heading p {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-style: italic;
+
+    color: var(--color-text-secondary);
+}
+
+/* =========================
+   Main Layout
+========================= */
+
+.workshop-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 0.85fr);
+
+    gap: 80px;
+    align-items: start;
+}
+
+.workshop-form {
+    min-width: 0;
+}
+
+.workshop-section {
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.workshop-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 24px;
+
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.workshop-section h2 span {
+    font-size: 15px;
+    color: #C7AC83;
+}
+
+/* =========================
+   Form Elements
+========================= */
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-bottom: 20px;
+}
+
+.form-field[hidden] {
+    display: none;
+}
+
+.form-field label {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+
+.character-counter {
+    align-self: flex-end;
+
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+/* =========================
+   Radio and Checkbox
+========================= */
+
+.gift-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+/* =========================
+   Gift Selection
+========================= */
+
+.gift-options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.gift-option {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+    padding: 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+
+    background: rgba(13, 22, 41, 0.35);
+    color: var(--color-text-secondary);
+
+    transition:
+        border-color var(--transition),
+        background var(--transition);
+}
+
+.gift-option img {
+    display: block;
+
+    width: 100%;
+    max-width: 120px;
+    aspect-ratio: 1;
+
+    object-fit: contain;
+
+    transition: transform var(--transition);
+}
+
+.gift-option span {
+    font-family: var(--font-heading);
+    font-size: 14px;
+}
+
+.gift-option:hover img {
+    transform: translateY(-4px);
+}
+
+.gift-option.is-selected {
+    border-color: #D6BD92;
+    background: rgba(214, 189, 146, 0.08);
+    color: var(--color-text);
+}
+
+.gift-option.is-selected::after {
+    content: "✓";
+
+    position: absolute;
+    top: 8px;
+    right: 10px;
+
+    color: #D6BD92;
+    font-size: 14px;
+}
+
+.gift-option:focus-visible {
+    outline: 2px solid #D6BD92;
+    outline-offset: 3px;
+}
+
+/* =========================
+   Live Preview
+========================= */
+
+.workshop-preview {
+    position: sticky;
+    top: 24px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-width: 0;
+}
+
+.preview-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+
+    color: var(--color-text-secondary);
+}
+
+.preview-gift {
+    width: min(230px, 65vw);
+    aspect-ratio: 1;
+
+    object-fit: contain;
+
+    margin: 24px 0;
+
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.35));
+}
+
+.preview-gift.is-changing {
+    animation: gift-change 350ms ease both;
+}
+
+.workshop-card {
+    width: 100%;
+
+    padding: 36px 28px;
+
+    animation: none;
+}
+
+.workshop-card h2 {
+    font-size: clamp(26px, 3vw, 36px);
+}
+
+.workshop-card .greeting-message {
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.workshop-card .greeting-signature {
+    margin-top: 28px;
+}
+
+.preview-note {
+    margin-top: 20px;
+
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+
+    color: var(--color-text-secondary);
+}
+
+/* =========================
+   Actions
+========================= */
+
+.workshop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.form-status {
+    margin-top: 18px;
+
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: var(--color-text);
+}
+
+@keyframes gift-change {
+    from {
+        opacity: 0.4;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 1100px) {
+    .workshop-layout {
+        gap: 40px;
+    }
+
+    .workshop-preview {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .workshop {
+        padding-top: 36px;
+        padding-bottom: 48px;
+    }
+
+    .workshop-layout {
+        grid-template-columns: 1fr;
+        gap: 48px;
+    }
+
+    .workshop-heading {
+        margin-bottom: 28px;
+    }
+
+    .workshop-heading p {
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    .workshop-section h2 {
+        font-size: 23px;
+    }
+
+    .gift-options {
+        gap: 8px;
+    }
+
+    .gift-option {
+        padding: 8px;
+    }
+
+    .workshop-actions .button {
+        flex: 1;
+    }
+
+    .workshop-page {
+        background-attachment: scroll;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preview-gift.is-changing {
+        animation: none;
+    }
+
+    .gift-option img {
+        transition: none;
+    }
+
+    .gift-option:hover img {
+        transform: none;
+    }
+}

@@ -1,5 +1,6 @@
 :root {
     /* Colors */
+
     --color-background: #0D1629;
     --color-surface: #17233A;
     --color-text: #F1E5D0;
@@ -20,6 +21,31 @@
 
     /* Animation */
     --transition: 250ms ease;
+
+    /* UI Kit */
+
+    --ui-control-height: 52px;
+
+    --ui-padding-x: 16px;
+    --ui-padding-y: 14px;
+
+    --ui-radius: 4px;
+
+    --ui-background: rgba(13, 22, 41, 0.85);
+    --ui-dropdown-background: #17233A;
+
+    --ui-border: rgba(241, 229, 208, 0.25);
+    --ui-border-hover: rgba(241, 229, 208, 0.5);
+    --ui-border-focus: #C7AC83;
+
+    --ui-text: #F1E5D0;
+    --ui-placeholder: #A0AABA;
+    --ui-accent: #C7AC83;
+
+    --ui-option-hover: #243149;
+    --ui-option-selected: #30483D;
+
+    --ui-transition: 200ms ease;
 }
 
 * {

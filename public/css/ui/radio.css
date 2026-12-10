@@ -1,0 +1,80 @@
+.ui-radio {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.ui-radio input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+.ui-radio-control {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 21px;
+    height: 21px;
+
+    flex-shrink: 0;
+
+    border: 1px solid var(--ui-border-hover);
+    border-radius: 50%;
+
+    background: var(--ui-background);
+
+    transition:
+        border-color var(--ui-transition),
+        background var(--ui-transition);
+}
+
+.ui-radio-control::after {
+    content: "";
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+    background: var(--ui-accent);
+
+    opacity: 0;
+    transform: scale(0);
+
+    transition:
+        opacity var(--ui-transition),
+        transform var(--ui-transition);
+}
+
+.ui-radio:hover .ui-radio-control {
+    border-color: var(--ui-accent);
+}
+
+.ui-radio input:checked+.ui-radio-control {
+    border-color: var(--ui-accent);
+}
+
+.ui-radio input:checked+.ui-radio-control::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.ui-radio input:focus-visible+.ui-radio-control {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+}
+
+.ui-radio input:disabled+.ui-radio-control {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

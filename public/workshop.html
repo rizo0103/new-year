@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Мастерская подарков — New Year 2027</title>
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/gift-opening.css">
+    <link rel="stylesheet" href="/css/workshop.css">
+    <link rel="stylesheet" href="/css/ui/index.css">
+    <script src="/js/ui/select.js" defer></script>
+    <script src="/js/workshop.js" defer></script>
+    <script src="/js/snow.js" defer></script>
+</head>
+
+<body class="workshop-page">
+
+    <header class="header">
+        <div class="container header-container">
+
+            <a href="/" class="logo">
+                New Year 2027
+            </a>
+
+            <a href="/" class="back-link">
+                <span aria-hidden="true">←</span>
+                На главную
+            </a>
+
+        </div>
+    </header>
+
+    <main class="container workshop">
+
+        <div class="workshop-heading">
+
+            <span class="hero-eyebrow">
+                Мастерская подарков
+            </span>
+
+            <h1>Создай немного тепла.</h1>
+
+            <p>
+                Подари кому-нибудь частичку
+                новогоднего настроения.
+            </p>
+
+        </div>
+
+        <div class="workshop-layout">
+
+            <form id="gift-form" class="workshop-form">
+
+                <!-- Recipient -->
+
+                <section class="workshop-section">
+
+                    <h2>
+                        <span>01.</span>
+                        Получатель
+                    </h2>
+
+
+                    <div class="gift-types">
+
+                        <label class="ui-radio">
+
+                            <input type="radio" name="giftType" value="personal" checked>
+
+                            <span class="ui-radio-control" aria-hidden="true"></span>
+
+                            <span>Личный подарок</span>
+
+                        </label>
+
+                        <label class="ui-radio">
+
+                            <input type="radio" name="giftType" value="public">
+
+                            <span class="ui-radio-control" aria-hidden="true"></span>
+
+                            <span>Для всех</span>
+
+                        </label>
+
+                    </div>
+
+                    <div id="recipient-field" class="form-field">
+
+                        <label for="recipient">
+                            Кого хочешь поздравить?
+                        </label>
+
+                        <select id="recipient" name="recipient" required>
+                            <option value="">
+                                Выбери получателя
+                            </option>
+                        </select>
+
+                    </div>
+
+                </section>
+
+                <!-- Gift style -->
+
+                <section class="workshop-section">
+
+                    <h2>
+                        <span>02.</span>
+                        Упаковка подарка
+                    </h2>
+
+                    <div class="gift-options" id="gift-options" role="group" aria-label="Упаковка подарка"></div>
+
+                    <input type="hidden" id="gift-style" name="style" value="cranberry">
+
+                </section>
+
+                <!-- Message -->
+
+                <section class="workshop-section">
+
+                    <h2>
+                        <span>03.</span>
+                        Твоё поздравление
+                    </h2>
+
+                    <div class="form-field">
+
+                        <label for="gift-title">
+                            Заголовок
+                        </label>
+
+                        <input class="ui-input" type="text" id="gift-title" name="title" value="С Новым годом!"
+                            maxlength="60" required>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="gift-message">
+                            Пожелание
+                        </label>
+
+                        <textarea class="ui-textarea" id="gift-message" name="message" rows="6" maxlength="1000"
+                            placeholder="Напиши что-нибудь тёплое..." required></textarea>
+
+                        <span class="character-counter" id="message-counter">
+                            0 / 1000
+                        </span>
+
+                    </div>
+
+
+                    <label class="ui-checkbox">
+
+                        <input type="checkbox" id="anonymous" name="anonymous">
+
+                        <span class="ui-checkbox-control" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m5 12 4 4L19 6" />
+                            </svg>
+                        </span>
+
+                        <span>Отправить анонимно</span>
+
+                    </label>
+
+                </section>
+
+                <div class="workshop-actions">
+
+                    <button class="button button-primary" type="submit">
+                        Подготовить подарок
+                    </button>
+
+                    <button class="button button-secondary" type="reset">
+                        Очистить
+                    </button>
+
+                </div>
+
+                <p id="form-status" class="form-status" role="status"></p>
+
+            </form>
+
+            <!-- Live Preview -->
+
+            <aside class="workshop-preview">
+
+                <span class="preview-label">
+                    Предпросмотр подарка
+                </span>
+
+                <img id="preview-gift" class="preview-gift" src="/assets/gifts/cranberry.webp"
+                    alt="Выбранная упаковка подарка">
+
+                <article class="greeting-card
+                                workshop-card">
+
+                    <div class="greeting-card-decoration">
+                        &#10038;
+                    </div>
+
+                    <span class="greeting-year">
+                        Новый год · 2027
+                    </span>
+
+                    <h2 id="preview-title">
+                        С Новым годом!
+                    </h2>
+
+                    <div class="greeting-divider"></div>
+
+                    <p class="greeting-message" id="preview-message">
+                        Здесь появится твоё поздравление.
+                    </p>
+
+                    <div class="greeting-signature">
+
+                        <span>
+                            С наилучшими пожеланиями,
+                        </span>
+
+                        <strong id="preview-author">
+                            Твоё имя
+                        </strong>
+
+                    </div>
+
+                </article>
+
+                <p class="preview-note">
+                    Так будет выглядеть открытка
+                    после открытия подарка.
+                </p>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+</body>
+
+</html>
