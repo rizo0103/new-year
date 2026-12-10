@@ -1,0 +1,110 @@
+.gift-pyramid {
+    --columns: 4;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+
+    width: 100%;
+    max-width: 640px;
+
+    padding: 20px 0;
+    isolation: isolate;
+}
+
+.gift-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    width: 100%;
+}
+
+.gift-row+.gift-row {
+    margin-bottom: -14px;
+}
+
+.gift {
+    position: relative;
+
+    width: calc(100% / var(--columns));
+    max-width: 150px;
+
+    aspect-ratio: 1;
+
+    padding: 0;
+    border: none;
+
+    background: transparent;
+    cursor: pointer;
+
+    transition:
+        transform 250ms ease,
+        filter 250ms ease;
+}
+
+.gift img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    user-select: none;
+    pointer-events: none;
+}
+
+.gift:hover {
+    z-index: 10;
+
+    transform:
+        translateY(-8px) scale(1.05);
+
+    filter: brightness(1.12);
+}
+
+.gift:focus-visible {
+    outline: 2px solid #F1E5D0;
+    outline-offset: 2px;
+    z-index: 10;
+}
+
+.gift--unopened::after {
+    content: "";
+
+    position: absolute;
+    top: 20%;
+    right: 15%;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #F1E5D0;
+
+    box-shadow:
+        0 0 8px rgba(241, 229, 208, 0.6);
+}
+
+@media (max-width: 768px) {
+    .gift-pyramid {
+        max-width: 420px;
+    }
+
+    .gift-row+.gift-row {
+        margin-bottom: -8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gift {
+        transition: none;
+    }
+
+    .gift:hover {
+        transform: none;
+    }
+}
