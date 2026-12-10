@@ -9,6 +9,7 @@ class GiftPyramid {
         });
 
         this.resizeObserver.observe(this.container);
+        this.giftOpening = new GiftOpening();
     }
     setGifts(gifts) {
         this.gifts = gifts;
@@ -116,8 +117,29 @@ class GiftPyramid {
         this.updateCounter();
     }
 
+
     openGift(gift) {
-        console.log('Selected gift:', gift);
+        this.giftOpening.show(gift, (openedGift) => {
+            const element = Array.from(
+                this.container.querySelectorAll('.gift')
+            ).find(
+                element => element.dataset.id ===
+                    String(openedGift.id)
+            );
+
+            if (element) {
+                element.classList.remove(
+                    'gift--unopened'
+                );
+
+                element.setAttribute(
+                    'aria-label',
+                    'Просмотреть поздравление'
+                );
+            }
+
+            this.updateCounter();
+        });
     }
 
     addGift(gift) {
