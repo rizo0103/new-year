@@ -90,6 +90,7 @@ class GiftWorkshop {
         this.init();
     }
 
+
     init() {
         this.renderRecipients();
 
@@ -106,7 +107,13 @@ class GiftWorkshop {
 
         this.renderStyles();
         this.bindEvents();
+
         this.updateGiftType();
+
+        // Автоматический выбор получателя
+
+        this.applyRecipientFromURL();
+
         this.updatePreview();
     }
     renderRecipients() {
@@ -338,6 +345,37 @@ class GiftWorkshop {
             'Подарок подготовлен! ' +
             'Это тестовый режим — отправка пока не подключена.';
     }
+
+
+    applyRecipientFromURL() {
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const recipientId = params.get('recipient');
+
+        if (!recipientId) return;
+
+        const recipient = this.users.find(user =>
+            String(user.id) === recipientId &&
+            user.id !== this.currentUser.id
+        );
+
+        if (!recipient) return;
+
+        const personalRadio = this.form.querySelector(
+            'input[name="giftType"][value="personal"]'
+        );
+
+        personalRadio.checked = true;
+
+        this.updateGiftType();
+
+        this.recipientSelect.select(
+            String(recipient.id)
+        );
+    }
+
 }
 
 document.addEventListener('DOMContentLoaded', () => {

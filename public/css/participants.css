@@ -1,0 +1,306 @@
+/* =========================
+   Participants Page
+========================= */
+
+.participants-page {
+    background-image:
+        linear-gradient(rgba(9, 16, 31, 0.76),
+            rgba(9, 16, 31, 0.94)),
+        url("../assets/images/new-year-v.jpg");
+
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.directory {
+    max-width: 960px;
+
+    padding-top: 64px;
+    padding-bottom: 40px;
+}
+
+.directory-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--color-text-secondary);
+
+    font-size: 14px;
+
+    transition: color var(--transition);
+}
+
+.directory-back:hover {
+    color: var(--color-text);
+}
+
+/* =========================
+   Heading
+========================= */
+
+.directory-heading {
+    margin-bottom: 48px;
+}
+
+.directory-heading h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 400;
+
+    line-height: 1.1;
+
+    margin-bottom: 18px;
+}
+
+.directory-heading p {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-style: italic;
+
+    color: var(--color-text-secondary);
+
+    line-height: 1.6;
+}
+
+/* =========================
+   Toolbar
+========================= */
+
+.directory-toolbar {
+    position: relative;
+    z-index: 3;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) 220px;
+
+    gap: 16px;
+
+    margin-bottom: 24px;
+}
+
+.directory-sort {
+    min-width: 0;
+}
+
+.directory-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid var(--color-border);
+
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* =========================
+   Participants List
+========================= */
+
+.participants-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.participant {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    min-width: 0;
+    padding: 22px 12px;
+
+    border-bottom: 1px solid var(--color-border);
+
+    transition:
+        background-color var(--transition);
+}
+
+.participant:hover {
+    background-color:
+        rgba(241, 229, 208, 0.035);
+}
+
+.participant-info {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.participant-name {
+    font-family: var(--font-heading);
+    font-size: 23px;
+    font-weight: 400;
+
+    color: var(--color-text);
+
+    overflow-wrap: anywhere;
+}
+
+.participant-username {
+    font-size: 13px;
+
+    color: var(--color-text-secondary);
+
+    overflow-wrap: anywhere;
+}
+
+.participant-action {
+    flex-shrink: 0;
+
+    min-height: 44px;
+    padding: 10px 18px;
+
+    font-size: 16px;
+}
+
+.participant-action svg {
+    width: 20px;
+    height: 20px;
+
+    flex-shrink: 0;
+}
+
+/* =========================
+   Empty State
+========================= */
+
+.directory-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 72px 20px;
+
+    text-align: center;
+}
+
+.directory-empty[hidden] {
+    display: none;
+}
+
+.directory-empty>svg {
+    color: var(--color-text-secondary);
+
+    margin-bottom: 24px;
+}
+
+.directory-empty h2 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 400;
+
+    margin-bottom: 12px;
+}
+
+.directory-empty p {
+    font-size: 15px;
+
+    color: var(--color-text-secondary);
+
+    margin-bottom: 28px;
+}
+
+/* =========================
+   Footer
+========================= */
+
+.directory-footer {
+    margin-top: 64px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--color-border);
+
+    font-size: 12px;
+    letter-spacing: 0.5px;
+
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 768px) {
+    .participants-page {
+        background-attachment: scroll;
+    }
+
+    .directory {
+        padding-top: 40px;
+    }
+
+    .directory-heading {
+        margin-bottom: 32px;
+    }
+
+    .directory-heading p {
+        font-size: 18px;
+    }
+
+    .directory-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .participant {
+        padding: 18px 4px;
+        gap: 12px;
+    }
+
+    .participant-name {
+        font-size: 20px;
+    }
+
+    .participant-action {
+        min-height: 44px;
+        padding: 10px 12px;
+
+        font-size: 14px;
+    }
+
+    .directory-footer {
+        margin-top: 40px;
+    }
+}
+
+@media (max-width: 400px) {
+    .participant-action {
+        width: 44px;
+        padding: 10px;
+    }
+
+    .participant-action span {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+
+        white-space: nowrap;
+    }
+
+    .participant .ui-avatar {
+        --avatar-size: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .participant,
+    .directory-back {
+        transition: none;
+    }
+}

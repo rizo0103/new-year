@@ -26,6 +26,12 @@ app.get('/gifts/create', (req, res) => {
     );
 });
 
+app.get('/users', (req, res) => {
+    res.sendFile(
+        path.join(__dirname, 'public', 'participants.html')
+    );
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });

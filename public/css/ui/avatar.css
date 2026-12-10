@@ -1,0 +1,53 @@
+.ui-avatar {
+    --avatar-size: 48px;
+    --avatar-background: #435B4D;
+
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(241, 229, 208, 0.2);
+    border-radius: 50%;
+
+    background: var(--avatar-background);
+    color: var(--ui-text);
+
+    font-family: var(--font-heading);
+    font-size: calc(var(--avatar-size) * 0.36);
+
+    user-select: none;
+}
+
+.ui-avatar img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.ui-avatar--sm {
+    --avatar-size: 32px;
+}
+
+.ui-avatar--md {
+    --avatar-size: 48px;
+}
+
+.ui-avatar--lg {
+    --avatar-size: 64px;
+}
+
+.ui-avatar--xl {
+    --avatar-size: 96px;
+}
