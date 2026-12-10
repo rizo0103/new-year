@@ -3,40 +3,39 @@ class GiftPyramid {
     constructor(container) {
         this.container = container;
         this.gifts = [];
-    }
 
+        this.resizeObserver = new ResizeObserver(() => {
+            this.updateLayout();
+        });
+
+        this.resizeObserver.observe(this.container);
+    }
     setGifts(gifts) {
         this.gifts = gifts;
         this.render();
     }
 
     calculateRows() {
-        const count = this.gifts.length;
+        let remaining = this.gifts.length;
 
-        let remaining = count;
-
-        let capacity = Math.ceil(
-            (Math.sqrt(8 * count + 1) - 1) / 2
-        );
+        if (!remaining) return [];
 
         const rows = [];
 
         while (remaining > 0) {
             const size = Math.min(
-                capacity,
-                remaining
+                remaining,
+                Math.floor(
+                    (Math.sqrt(8 * remaining + 1) - 1) / 2
+                )
             );
 
             rows.push(size);
-
             remaining -= size;
-            capacity--;
         }
 
         return rows;
-    }
-
-    createGift(gift) {
+    } createGift(gift) {
         const element = document.createElement('button');
 
         element.className = 'gift';
@@ -72,22 +71,35 @@ class GiftPyramid {
         return element;
     }
 
+
     render() {
         this.container.replaceChildren();
 
         const rows = this.calculateRows();
 
-        this.container.style.setProperty(
-            '--columns',
-            rows[0] || 1
-        );
+        if (rows.length === 0) {
+            const empty = document.createElement('p');
+
+            empty.className = 'pyramid-empty';
+            empty.textContent =
+                'Здесь появятся твои новогодние подарки';
+
+            this.container.appendChild(empty);
+
+            this.updateCounter();
+
+            return;
+        }
 
         let giftIndex = 0;
 
-        rows.forEach((size) => {
+        rows.forEach((size, rowIndex) => {
             const row = document.createElement('div');
 
             row.className = 'gift-row';
+
+            row.style.zIndex =
+                rows.length - rowIndex;
 
             for (let i = 0; i < size; i++) {
                 const gift = this.gifts[giftIndex++];
@@ -99,6 +111,9 @@ class GiftPyramid {
 
             this.container.appendChild(row);
         });
+
+        this.updateLayout();
+        this.updateCounter();
     }
 
     openGift(gift) {
@@ -109,4 +124,71 @@ class GiftPyramid {
         this.gifts.push(gift);
         this.render();
     }
+
+    updateLayout() {
+        const rows = this.calculateRows();
+
+        const columns = Math.max(1, ...rows);
+        const levels = Math.max(1, rows.length);
+
+        const availableWidth =
+            this.container.clientWidth;
+
+        const availableHeight =
+            Math.max(
+                240,
+                Math.min(480, window.innerHeight * 0.55)
+            );
+
+        const widthLimit =
+            availableWidth / columns;
+
+        const heightLimit =
+            availableHeight /
+            (1 + (levels - 1) * 0.7);
+
+        const giftSize = Math.min(
+            150,
+            widthLimit,
+            heightLimit
+        );
+
+        this.container.style.setProperty(
+            '--gift-size',
+            `${giftSize}px`
+        );
+
+        this.container.style.setProperty(
+            '--columns',
+            columns
+        );
+    }
+
+
+    updateCounter() {
+        const total = document.getElementById(
+            'gift-count'
+        );
+
+        const unread = document.getElementById(
+            'gift-unopened-count'
+        );
+
+        const unopened = this.gifts.filter(
+            gift => !gift.opened
+        ).length;
+
+        if (total) {
+            total.textContent =
+                `Подарков: ${this.gifts.length}`;
+        }
+
+        if (unread) {
+            unread.textContent =
+                `Не открыто: ${unopened}`;
+
+            unread.hidden = unopened === 0;
+        }
+    }
+
 }

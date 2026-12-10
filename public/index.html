@@ -66,23 +66,63 @@
                     и собирайте их в свою пирамиду.
                 </p>
 
+
                 <div class="hero-actions">
+
                     <a href="/gifts/create" class="button button-primary">
-                        Отправить подарок
+
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="8" width="18" height="4" rx="1" />
+
+                            <path d="M5 12v9h14v-9M12 8v13" />
+
+                            <path d="M12 8H7.5a2.5 2.5 0 1 1 0-5
+                     C11 3 12 8 12 8Z" />
+
+                            <path d="M12 8h4.5a2.5 2.5 0 1 0 0-5
+                     C13 3 12 8 12 8Z" />
+                        </svg>
+
+                        <span>Отправить подарок</span>
+
                     </a>
 
                     <a href="/gifts" class="button button-secondary">
-                        Мои подарки
+
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="8" y="3" width="8" height="8" rx="1" />
+
+                            <rect x="3" y="12" width="8" height="8" rx="1" />
+
+                            <rect x="13" y="12" width="8" height="8" rx="1" />
+
+                            <path d="M12 3v8M7 12v8M17 12v8" />
+                        </svg>
+
+                        <span>Мои подарки</span>
+
                     </a>
+
                 </div>
 
             </div>
 
+
             <div class="hero-scene">
 
-                <div class="gift-pyramid" id="gift-pyramid">
+                <div class="gift-pyramid" id="gift-pyramid"></div>
 
-                    <!-- Dynamic gifts -->
+                <div class="pyramid-info" aria-live="polite">
+
+                    <span class="pyramid-count" id="gift-count">
+                        Подарков: 0
+                    </span>
+
+                    <span class="pyramid-unopened" id="gift-unopened-count">
+                        Не открыто: 0
+                    </span>
 
                 </div>
 
@@ -91,6 +131,9 @@
         </section>
     </main>
 
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <script src="/js/snow.js" defer></script>
 </body>
 
 </html>
