@@ -1,0 +1,102 @@
+.ui-tabs {
+    display: flex;
+    align-items: center;
+
+    gap: 32px;
+
+    border-bottom: 1px solid var(--ui-border);
+
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.ui-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.ui-tab {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 52px;
+
+    flex-shrink: 0;
+
+    padding: 12px 4px 18px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--color-text-secondary);
+
+    font-family: var(--font-heading);
+    font-size: 20px;
+
+    white-space: nowrap;
+
+    transition: color var(--ui-transition);
+}
+
+.ui-tab::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 2px;
+
+    background: #A95159;
+
+    transform: scaleX(0);
+
+    transition: transform var(--ui-transition);
+}
+
+.ui-tab:hover,
+.ui-tab[aria-selected="true"] {
+    color: var(--ui-text);
+}
+
+.ui-tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+}
+
+.ui-tab:focus-visible {
+    outline: 1px solid var(--ui-accent);
+    outline-offset: -3px;
+}
+
+.ui-tab-count {
+    font-family: var(--font-body);
+    font-size: 12px;
+
+    color: var(--ui-placeholder);
+}
+
+.ui-tab-panel[hidden] {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .ui-tabs {
+        gap: 20px;
+    }
+
+    .ui-tab {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ui-tab,
+    .ui-tab::after {
+        transition: none;
+    }
+}

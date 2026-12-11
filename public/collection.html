@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Мои подарки — New Year 2027</title>
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/ui/index.css">
+    <link rel="stylesheet" href="/css/gift-opening.css">
+    <link rel="stylesheet" href="/css/collection.css">
+
+    <script src="/js/ui/tabs.js" defer></script>
+    <script src="/js/ui/select.js" defer></script>
+    <script src="/js/ui/component-loader.js" defer></script>
+    <script src="/js/gift-opening.js" defer></script>
+    <script src="/js/collection.js" defer></script>
+    <script src="/js/snow.js" defer></script>
+</head>
+
+<body class="collection-page">
+
+    <header class="header">
+        <div class="container header-container">
+
+            <a href="/" class="logo">
+                New Year 2027
+            </a>
+
+            <a href="/" class="collection-back">
+                ← На главную
+            </a>
+
+        </div>
+    </header>
+
+    <main class="container collection">
+
+        <div class="collection-heading">
+
+            <span class="hero-eyebrow">
+                Личная коллекция
+            </span>
+
+            <h1>Твои подарки.</h1>
+
+            <p>
+                Маленькие воспоминания этой зимы.
+            </p>
+
+        </div>
+
+        <!-- Tabs -->
+
+        <div class="ui-tabs" id="collection-tabs" aria-label="Категории подарков">
+
+            <button type="button" class="ui-tab" id="received-tab" data-tab="received" aria-controls="collection-panel"
+                aria-selected="true">
+                Полученные
+
+                <span class="ui-tab-count" id="received-count">0</span>
+            </button>
+
+            <button type="button" class="ui-tab" id="sent-tab" data-tab="sent" aria-controls="collection-panel"
+                aria-selected="false">
+                Отправленные
+
+                <span class="ui-tab-count" id="sent-count">0</span>
+            </button>
+
+            <button type="button" class="ui-tab" id="public-tab" data-tab="public" aria-controls="collection-panel"
+                aria-selected="false">
+                Общие
+
+                <span class="ui-tab-count" id="public-count">0</span>
+            </button>
+
+        </div>
+
+        <section id="collection-panel" role="tabpanel" aria-labelledby="received-tab" class="ui-tab-panel" tabindex="0">
+
+            <!-- Toolbar -->
+
+            <div class="collection-toolbar">
+
+                <div class="ui-search">
+
+                    <svg class="ui-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5" />
+
+                        <path d="m16 16 5 5" />
+                    </svg>
+
+                    <input id="collection-search" type="search" placeholder="Найти подарок..."
+                        aria-label="Поиск подарка" autocomplete="off">
+
+                    <button class="ui-search-clear" id="collection-clear" type="button" aria-label="Очистить поиск"
+                        hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </button>
+
+                </div>
+
+                <div id="collection-filter-field">
+
+                    <select id="collection-filter" aria-label="Состояние подарков">
+                        <option value="all">
+                            Все подарки
+                        </option>
+
+                        <option value="unopened">
+                            Не открытые
+                        </option>
+
+                        <option value="opened">
+                            Открытые
+                        </option>
+                    </select>
+
+                </div>
+
+                <select id="collection-sort" aria-label="Сортировка подарков">
+                    <option value="newest">
+                        Сначала новые
+                    </option>
+
+                    <option value="oldest">
+                        Сначала старые
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="collection-meta">
+                <span id="collection-count" aria-live="polite"></span>
+            </div>
+
+            <!-- Gift list -->
+
+            <div class="collection-list" id="collection-list"></div>
+
+            <!-- Empty state -->
+
+            <div class="collection-empty" id="collection-empty" hidden>
+
+                <img src="/assets/gifts/evergreen.webp" alt="">
+
+                <h2 id="collection-empty-title">
+                    Здесь пока пусто
+                </h2>
+
+                <p id="collection-empty-message">
+                    Здесь будут твои поздравления.
+                </p>
+
+                <a href="/gifts/create" class="button button-primary">
+                    Отправить подарок
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer class="collection-footer">
+            King Sejong Institute · Зима 2026 / 2027
+        </footer>
+
+    </main>
+
+    <!-- Gift Opening Dialog -->
+
+    <div id="gift-dialog-mount"></div>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+</body>
+
+</html>
