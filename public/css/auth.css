@@ -1,0 +1,314 @@
+/* =========================
+   Authentication Page
+========================= */
+
+.auth-page {
+    background-image:
+        linear-gradient(90deg,
+            rgba(9, 16, 31, 0.65),
+            rgba(9, 16, 31, 0.93)),
+        url("../assets/images/new-year-v.jpg");
+
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.auth-back {
+    font-size: 14px;
+
+    color: var(--color-text-secondary);
+
+    transition: color var(--transition);
+}
+
+.auth-back:hover {
+    color: var(--color-text);
+}
+
+/* =========================
+   Layout
+========================= */
+
+.auth-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 440px);
+
+    align-items: center;
+    gap: clamp(40px, 7vw, 120px);
+
+    min-height: calc(100dvh - var(--header-height));
+
+    max-width: 1200px;
+
+    padding-top: 48px;
+    padding-bottom: 64px;
+}
+
+/* =========================
+   Introduction
+========================= */
+
+.auth-intro {
+    position: relative;
+    min-width: 0;
+}
+
+.auth-intro h1 {
+    font-family: var(--font-heading);
+
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 400;
+
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+
+    margin-bottom: 24px;
+}
+
+.auth-intro p {
+    max-width: 440px;
+
+    font-family: var(--font-heading);
+    font-size: 21px;
+    font-style: italic;
+    line-height: 1.7;
+
+    color: var(--color-text-secondary);
+}
+
+/* Decorative gifts */
+
+.auth-gifts {
+    display: flex;
+    align-items: flex-end;
+
+    width: min(100%, 440px);
+
+    margin-top: 40px;
+}
+
+.auth-gifts img {
+    display: block;
+
+    width: 36%;
+    aspect-ratio: 1;
+
+    object-fit: contain;
+
+    margin-inline: -1.5%;
+
+    filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4));
+
+    user-select: none;
+    pointer-events: none;
+}
+
+.auth-gifts img:nth-child(2) {
+    position: relative;
+    z-index: 1;
+
+    transform: scale(1.18);
+}
+
+/* =========================
+   Auth Panel
+========================= */
+
+.auth-panel {
+    padding: 36px 0 36px 40px;
+
+    border-left: 1px solid var(--color-border);
+
+    min-width: 0;
+}
+
+.auth-panel-heading {
+    margin-bottom: 32px;
+}
+
+.auth-panel-heading h2 {
+    font-family: var(--font-heading);
+
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 400;
+
+    margin-bottom: 14px;
+}
+
+.auth-panel-heading p {
+    font-size: 14px;
+    line-height: 1.7;
+
+    color: var(--color-text-secondary);
+}
+
+/* =========================
+   Form
+========================= */
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.auth-field label {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.auth-hint {
+    font-size: 12px;
+    line-height: 1.6;
+
+    color: var(--ui-placeholder);
+}
+
+.auth-submit {
+    width: 100%;
+
+    margin-top: 4px;
+}
+
+.auth-status {
+    font-size: 13px;
+    line-height: 1.6;
+
+    color: var(--color-text-secondary);
+}
+
+.auth-status:empty {
+    display: none;
+}
+
+.auth-status.is-error {
+    color: #EAA0A5;
+}
+
+.auth-status.is-success {
+    color: #B7CFB6;
+}
+
+/* Privacy */
+
+.auth-privacy {
+    padding: 4px 0;
+}
+
+.auth-privacy p {
+    padding-left: 33px;
+    margin-top: 8px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    color: var(--ui-placeholder);
+}
+
+/* =========================
+   Footer
+========================= */
+
+.auth-panel-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding-top: 24px;
+    margin-top: 28px;
+
+    border-top: 1px solid var(--color-border);
+
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.auth-panel-footer a {
+    color: var(--ui-accent);
+
+    text-underline-offset: 4px;
+}
+
+.auth-panel-footer a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 900px) {
+    .auth-layout {
+        gap: 32px;
+
+        grid-template-columns:
+            minmax(0, 1fr) minmax(0, 380px);
+    }
+
+    .auth-panel {
+        padding-left: 28px;
+    }
+}
+
+@media (max-width: 768px) {
+    .auth-page {
+        background-attachment: scroll;
+    }
+
+    .auth-layout {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 36px;
+
+        padding-top: 40px;
+        padding-bottom: 48px;
+
+        max-width: 480px;
+    }
+
+    .auth-intro {
+        text-align: center;
+    }
+
+    .auth-intro h1 {
+        font-size: 38px;
+    }
+
+    .auth-intro .hero-eyebrow {
+        justify-content: center;
+    }
+
+    .auth-intro p {
+        font-size: 17px;
+        margin-inline: auto;
+    }
+
+    .auth-gifts {
+        width: 220px;
+        margin: 24px auto 0;
+    }
+
+    .auth-panel {
+        padding: 32px 0 0;
+
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .auth-panel-heading {
+        text-align: center;
+    }
+}

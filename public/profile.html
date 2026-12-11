@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Профиль — New Year 2027</title>
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/ui/index.css">
+    <link rel="stylesheet" href="/css/profile.css">
+
+    <script src="/js/ui/avatar.js" defer></script>
+    <script src="/js/profile.js" defer></script>
+    <script src="/js/snow.js" defer></script>
+</head>
+
+<body class="profile-page">
+
+    <header class="header">
+        <div class="container header-container">
+
+            <a href="/" class="logo">
+                New Year 2027
+            </a>
+
+            <a href="/" class="profile-back">
+                ← На главную
+            </a>
+
+        </div>
+    </header>
+
+    <main class="container profile">
+
+        <div class="profile-heading">
+
+            <span class="hero-eyebrow">
+                Личное пространство
+            </span>
+
+            <h1>Твой профиль.</h1>
+
+            <p>
+                Твоя маленькая история этой зимы.
+            </p>
+
+        </div>
+
+        <div class="profile-layout">
+
+            <!-- User Summary -->
+
+            <aside class="profile-summary">
+
+                <div id="profile-avatar" class="profile-avatar"></div>
+
+                <h2 id="profile-display-name"></h2>
+
+                <p id="profile-display-username"></p>
+
+                <span class="profile-member">
+                    Участник проекта
+                </span>
+
+                <div class="profile-stats">
+
+                    <a href="/gifts" class="profile-stat">
+
+                        <strong id="received-total">
+                            0
+                        </strong>
+
+                        <span>
+                            Получено подарков
+                        </span>
+
+                    </a>
+
+                    <a href="/gifts?tab=sent" class="profile-stat">
+
+                        <strong id="sent-total">
+                            0
+                        </strong>
+
+                        <span>
+                            Отправлено подарков
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </aside>
+
+            <!-- Profile Settings -->
+
+            <form id="profile-form" class="profile-form">
+
+                <section class="profile-section">
+
+                    <h2>Личные данные</h2>
+
+                    <div class="profile-field">
+
+                        <label for="profile-name">
+                            Отображаемое имя
+                        </label>
+
+                        <input class="ui-input" type="text" id="profile-name" name="name" minlength="2" maxlength="50"
+                            required>
+
+                    </div>
+
+                    <div class="profile-field">
+
+                        <label for="profile-username">
+                            Имя пользователя
+                        </label>
+
+                        <input class="ui-input" type="text" id="profile-username" name="username" readonly>
+
+                        <small>
+                            Уникальное имя твоего аккаунта.
+                        </small>
+
+                    </div>
+
+                </section>
+
+                <section class="profile-section">
+
+                    <h2>Конфиденциальность</h2>
+
+                    <label class="ui-checkbox">
+
+                        <input type="checkbox" id="profile-discoverable" name="discoverable">
+
+                        <span class="ui-checkbox-control" aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="m5 12 4 4L19 6" />
+
+                            </svg>
+
+                        </span>
+
+                        <span>
+                            Показывать меня в каталоге
+                            участников
+                        </span>
+
+                    </label>
+
+                    <p class="profile-hint">
+                        Если настройка отключена,
+                        твой профиль не будет отображаться
+                        в каталоге участников и поиске
+                        получателей.
+                    </p>
+
+                </section>
+
+                <div class="profile-actions">
+
+                    <button type="submit" class="button button-primary">
+                        Сохранить изменения
+                    </button>
+
+                    <button type="reset" class="button button-secondary">
+                        Отмена
+                    </button>
+
+                </div>
+
+                <p class="profile-status" id="profile-status" role="status"></p>
+
+                <section class="profile-section
+                                profile-session">
+
+                    <h2>Аккаунт</h2>
+
+                    <button type="button" class="profile-logout" id="logout-button">
+
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 17l5-5-5-5" />
+                            <path d="M15 12H3" />
+                            <path d="M14 3h5a2 2 0 0 1 2 2
+                                     v14a2 2 0 0 1-2 2h-5" />
+                        </svg>
+
+                        Выйти из аккаунта
+
+                    </button>
+
+                </section>
+
+            </form>
+
+        </div>
+
+        <footer class="profile-footer">
+            King Sejong Institute · Зима 2026 / 2027
+        </footer>
+
+    </main>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+</body>
+
+</html>

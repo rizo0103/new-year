@@ -74,7 +74,12 @@ class UITabs {
                 : null;
 
             if (panel) {
-                panel.hidden = !active;
+                const panelIsActive = this.tabs.some(item =>
+                    item.dataset.tab === value &&
+                    item.getAttribute('aria-controls') === panelId
+                );
+
+                panel.hidden = !panelIsActive;
             }
         });
 

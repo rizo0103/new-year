@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Регистрация — New Year 2027</title>
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/ui/index.css">
+    <link rel="stylesheet" href="/css/auth.css">
+
+    <script src="/js/ui/password.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/snow.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <header class="header">
+        <div class="container header-container">
+
+            <a href="/" class="logo">
+                New Year 2027
+            </a>
+
+            <a href="/" class="auth-back">
+                ← На главную
+            </a>
+
+        </div>
+    </header>
+
+    <main class="container auth-layout">
+
+        <section class="auth-intro">
+
+            <span class="hero-eyebrow">
+                Зима 2026 / 2027
+            </span>
+
+            <h1>
+                Начни свою<br>
+                зимнюю историю.
+            </h1>
+
+            <p>
+                Дарите поздравления, получайте подарки
+                и сохраняйте тёплые воспоминания.
+            </p>
+
+            <div class="auth-gifts" aria-hidden="true">
+
+                <img src="/assets/gifts/kraft.webp" alt="">
+
+                <img src="/assets/gifts/burgundy.webp" alt="">
+
+                <img src="/assets/gifts/midnight.webp" alt="">
+
+            </div>
+
+        </section>
+
+        <section class="auth-panel">
+
+            <div class="auth-panel-heading">
+
+                <h2>Присоединиться</h2>
+
+                <p>
+                    Создай свой новогодний аккаунт.
+                </p>
+
+            </div>
+
+            <form id="register-form" class="auth-form">
+
+                <div class="auth-field">
+
+                    <label for="name">
+                        Твоё имя
+                    </label>
+
+                    <input class="ui-input" type="text" name="name" id="name" placeholder="Как тебя называть?"
+                        autocomplete="nickname" minlength="2" maxlength="50" required>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="username">
+                        Имя пользователя
+                    </label>
+
+                    <input class="ui-input" type="text" id="username" name="username" placeholder="username"
+                        autocomplete="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}"
+                        autocapitalize="none" spellcheck="false" aria-describedby="username-hint" required>
+
+                    <small class="auth-hint" id="username-hint">
+                        Латинские буквы, цифры и
+                        нижнее подчёркивание.
+                    </small>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="password">
+                        Пароль
+                    </label>
+
+                    <input class="ui-input" type="password" name="password" id="password" autocomplete="new-password"
+                        placeholder="Придумай пароль" minlength="15" maxlength="128" aria-describedby="password-hint"
+                        data-ui-password required>
+
+                    <small class="auth-hint" id="password-hint">
+                        Не менее 15 символов.
+                    </small>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="confirm-password">
+                        Повтори пароль
+                    </label>
+
+                    <input class="ui-input" type="password" name="confirmPassword" id="confirm-password"
+                        autocomplete="new-password" placeholder="Повтори пароль" maxlength="128" data-ui-password
+                        required>
+
+                </div>
+
+                <div class="auth-privacy">
+
+                    <label class="ui-checkbox">
+
+                        <input type="checkbox" name="discoverable" id="discoverable">
+
+                        <span class="ui-checkbox-control" aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="m5 12 4 4L19 6" />
+
+                            </svg>
+
+                        </span>
+
+                        <span>
+                            Показывать меня в каталоге
+                            участников
+                        </span>
+
+                    </label>
+
+                    <p>
+                        Ты сможешь изменить эту настройку
+                        в своём профиле.
+                    </p>
+
+                </div>
+
+                <p class="auth-status" id="auth-status" role="status"></p>
+
+                <button class="button button-primary auth-submit" type="submit">
+                    Создать аккаунт
+                </button>
+
+            </form>
+
+            <div class="auth-panel-footer">
+
+                <span>Уже есть аккаунт?</span>
+
+                <a href="/login">Войти</a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+</body>
+
+</html>

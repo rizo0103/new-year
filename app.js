@@ -38,6 +38,20 @@ app.get('/gifts', (req, res) => {
     );
 });
 
+const authPages = {
+    '/login': 'login.html',
+    '/register': 'register.html',
+    '/profile': 'profile.html'
+};
+
+Object.entries(authPages).forEach(([route, file]) => {
+    app.get(route, (req, res) => {
+        res.sendFile(
+            path.join(__dirname, 'public', file)
+        );
+    });
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });

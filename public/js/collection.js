@@ -179,6 +179,7 @@ class GiftCollection {
 
         this.updateTabCounts();
         this.render();
+        this.applyTabFromURL();
     }
 
     changeTab(value) {
@@ -541,6 +542,24 @@ class GiftCollection {
                 }
             }
         );
+    }
+
+    applyTabFromURL() {
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const tab = params.get('tab');
+
+        const allowedTabs = [
+            'received',
+            'sent',
+            'public'
+        ];
+
+        if (allowedTabs.includes(tab)) {
+            this.tabs.select(tab);
+        }
     }
 }
 
