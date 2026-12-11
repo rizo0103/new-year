@@ -4,6 +4,7 @@
 @import url("./radio.css");
 @import url("./avatar.css");
 @import url("./search.css");
+@import url("./tabs.css");
 
 @media (prefers-reduced-motion: reduce) {
 

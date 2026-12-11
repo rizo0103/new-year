@@ -1,13 +1,24 @@
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById(
         'gift-pyramid'
     );
 
     if (!container) return;
 
+    try {
+        await ComponentLoader.load(
+            '#gift-dialog-mount',
+            'gift-dialog'
+        );
+    } catch (error) {
+        console.error(error);
+        return;
+    }
+
     const pyramid = new GiftPyramid(container);
 
+    // Остальной существующий код main.js
     const styles = [
         'cranberry',
         'evergreen',

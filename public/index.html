@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/pyramid.css">
     <link rel="stylesheet" href="/css/gift-opening.css">
 
+    <script src="/js/ui/component-loader.js" defer></script>
     <script src="/js/gift-opening.js" defer></script>
     <script src="/js/pyramid.js" defer></script>
     <script src="/js/main.js" defer></script>
@@ -137,66 +138,7 @@
 
     <script src="/js/snow.js" defer></script>
 
-
-    <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title">
-        <div class="gift-opening-scene">
-
-            <button class="gift-close" id="gift-close" type="button" aria-label="Закрыть подарок">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                    aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-            </button>
-
-            <!-- Closed gift -->
-
-            <section class="gift-preview" id="gift-preview">
-                <span class="gift-preview-label">
-                    Новогоднее поздравление
-                </span>
-
-                <h2 id="gift-dialog-title">
-                    Для тебя подарок
-                </h2>
-
-                <img class="opening-gift-image" id="opening-gift-image" alt="Новогодний подарок">
-
-                <p class="gift-sender" id="gift-sender"></p>
-
-                <button class="button button-primary" id="unwrap-gift" type="button">
-                    Открыть подарок
-                </button>
-
-            </section>
-
-            <!-- Greeting card -->
-
-            <article class="greeting-card" id="greeting-card" hidden>
-                <div class="greeting-card-decoration">
-                    &#10038;
-                </div>
-
-                <span class="greeting-year">
-                    Новый год · 2027
-                </span>
-
-                <h2 id="greeting-title"></h2>
-
-                <div class="greeting-divider"></div>
-
-                <p class="greeting-message" id="greeting-message"></p>
-
-                <div class="greeting-signature">
-                    <span>С наилучшими пожеланиями,</span>
-                    <strong id="greeting-author"></strong>
-                </div>
-
-                <time id="greeting-date"></time>
-
-            </article>
-
-        </div>
-    </dialog>
+    <div id="gift-dialog-mount"></div>
 
 </body>
 
