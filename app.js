@@ -1,10 +1,13 @@
 require('dotenv').config();
 
-const {
-    pool,
-    testConnection,
-    closePool
-} = require('./server/config/database');
+const { pool, testConnection, closePool } = require('./server/config/database');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
+const { sessionMiddleware, sessionStore } = require('./server/config/session');
+const { csrfProtection } = require('./server/middleware/csrf.middleware');
+const errorMiddleware = require('./server/middleware/error.middleware');
+const authRoutes = require('./server/routes/auth.routes');
+const AuthService = require('./server/services/auth.service');
 
 const express = require('express');
 const path = require('path');
@@ -12,12 +15,72 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.disable('x-powered-by');
 
-app.use(express.static(
-    path.join(__dirname, 'public')
-));
+const trustProxy = Number(
+    process.env.TRUST_PROXY || 0
+);
+
+if (trustProxy > 0) {
+    app.set('trust proxy', trustProxy);
+}
+
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                styleSrc: [
+                    "'self'",
+                    "'unsafe-inline'"
+                ],
+
+                imgSrc: [
+                    "'self'",
+                    'data:'
+                ],
+                connectSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                frameAncestors: ["'none'"],
+                upgradeInsecureRequests:
+                    process.env.NODE_ENV === 'production'
+                        ? []
+                        : null
+            }
+        },
+        strictTransportSecurity:
+            process.env.NODE_ENV === 'production'
+                ? {
+                    maxAge: 15552000,
+                    includeSubDomains: false
+                }
+                : false
+    })
+);
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.use('/api', rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+        success: false,
+        error: {
+            code: 'RATE_LIMIT_EXCEEDED',
+            message:
+                'Слишком много запросов. Попробуй позже.'
+        }
+    }
+}));
+
+app.use('/api', express.json({ limit: '16kb' }));
+app.use('/api', sessionMiddleware);
+app.use('/api', csrfProtection);
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (req, res) => {
 
@@ -63,6 +126,18 @@ app.get('/gifts', (req, res) => {
     );
 });
 
+app.use('/api', (req, res) => {
+    res.status(404).json({
+        success: false,
+        error: {
+            code: 'NOT_FOUND',
+            message: 'Маршрут не найден.'
+        }
+    });
+});
+
+app.use(errorMiddleware);
+
 const authPages = {
     '/login': 'login.html',
     '/register': 'register.html',
@@ -92,6 +167,11 @@ async function startServer() {
         process.exit(1);
     }
 
+    await sessionStore.onReady();
+    await AuthService.initialize();
+
+    console.log('[Auth] Authentication initialized');
+
     server = app.listen(PORT, () => {
         console.log(
             `[Application] Server running on port ${PORT}`
@@ -104,10 +184,12 @@ async function shutdown() {
 
     if (server) {
         server.close(async () => {
+            await sessionStore.close();
             await closePool();
             process.exit(0);
         });
     } else {
+        await sessionStore.close();
         await closePool();
         process.exit(0);
     }
