@@ -1,0 +1,103 @@
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    username VARCHAR(24) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    avatar VARCHAR(255) DEFAULT NULL,
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    status ENUM('active', 'blocked') NOT NULL DEFAULT 'active',
+    discoverable BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_users_username (username),
+    INDEX idx_users_directory (discoverable, status, name)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gifts (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT UNSIGNED NOT NULL,
+    recipient_id INT UNSIGNED DEFAULT NULL,
+    type ENUM('personal', 'public') NOT NULL DEFAULT 'personal',
+    style ENUM(
+        'cranberry',
+        'evergreen',
+        'ivory',
+        'midnight',
+        'burgundy',
+        'kraft'
+    ) NOT NULL DEFAULT 'cranberry',
+    title VARCHAR(60) NOT NULL,
+    message VARCHAR(1000) NOT NULL,
+    is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
+    moderation_status ENUM(
+        'pending',
+        'approved',
+        'hidden'
+    ) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_gifts_sender FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_gifts_recipient FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT chk_gifts_recipient CHECK (
+        (
+            type = 'personal'
+            AND recipient_id IS NOT NULL
+            AND sender_id <> recipient_id
+        )
+        OR (
+            type = 'public'
+            AND recipient_id IS NULL
+        )
+    ),
+    INDEX idx_gifts_received (recipient_id, created_at),
+    INDEX idx_gifts_sent (sender_id, created_at),
+    INDEX idx_gifts_public (
+        type,
+        moderation_status,
+        created_at
+    )
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_reads (
+    gift_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    opened_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (gift_id, user_id),
+    CONSTRAINT fk_gift_reads_gift FOREIGN KEY (gift_id) REFERENCES gifts (id) ON DELETE CASCADE,
+    CONSTRAINT fk_gift_reads_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    INDEX idx_gift_reads_user (user_id, opened_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+    expires INT UNSIGNED NOT NULL,
+    data MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
+    INDEX idx_sessions_expires (expires)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_blocks (
+    blocker_id INT UNSIGNED NOT NULL,
+    blocked_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (blocker_id, blocked_id),
+    CONSTRAINT fk_blocks_blocker FOREIGN KEY (blocker_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_blocks_blocked FOREIGN KEY (blocked_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT chk_blocks_self CHECK (blocker_id <> blocked_id)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS gift_reports (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    gift_id INT UNSIGNED NOT NULL,
+    reporter_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status ENUM(
+        'pending',
+        'reviewed',
+        'dismissed'
+    ) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL DEFAULT NULL,
+    CONSTRAINT fk_reports_gift FOREIGN KEY (gift_id) REFERENCES gifts (id) ON DELETE CASCADE,
+    CONSTRAINT fk_reports_user FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE CASCADE,
+    UNIQUE KEY uq_report_user_gift (gift_id, reporter_id),
+    INDEX idx_reports_status (status, created_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
