@@ -1,25 +1,14 @@
 
-const argon2 = require('argon2');
+const PasswordService = require('./password.service');
+const { randomBytes } = require('node:crypto');
 
-const { randomBytes } = require('crypto');
-
-const UsersRepository =
-    require('../repositories/users.repository');
-
-const AppError =
-    require('../utils/app-error');
+const UsersRepository = require('../repositories/users.repository');
+const AppError = require('../utils/app-error');
 
 const {
     validateRegister,
     validateLogin
 } = require('../validators/auth.validator');
-
-const HASH_OPTIONS = {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1
-};
 
 let dummyHash = null;
 
@@ -27,10 +16,8 @@ class AuthService {
     static async initialize() {
         if (dummyHash) return;
 
-        dummyHash = await argon2.hash(
-            randomBytes(32).toString('hex'),
-
-            HASH_OPTIONS
+        dummyHash = await PasswordService.hash(
+            randomBytes(32).toString('hex')
         );
     }
 
@@ -41,8 +28,7 @@ class AuthService {
             username: user.username,
             avatar: user.avatar,
             role: user.role,
-            discoverable:
-                Boolean(user.discoverable),
+            discoverable: Boolean(user.discoverable),
             createdAt: user.created_at
         };
     }
@@ -50,33 +36,26 @@ class AuthService {
     static async register(body) {
         const data = validateRegister(body);
 
-        const passwordHash = await argon2.hash(
-            data.password,
-            HASH_OPTIONS
+        const passwordHash = await PasswordService.hash(
+            data.password
         );
 
         try {
-            const user =
-                await UsersRepository.create({
-                    name: data.name,
-                    username: data.username,
-                    passwordHash,
-                    discoverable:
-                        data.discoverable
-                });
+            const user = await UsersRepository.create({
+                name: data.name,
+                username: data.username,
+                passwordHash,
+                discoverable: data.discoverable
+            });
 
             return this.serializeUser(user);
 
         } catch (error) {
-            if (
-                error.code === 'ER_DUP_ENTRY'
-            ) {
+            if (error.code === 'ER_DUP_ENTRY') {
                 throw new AppError(
                     'Не удалось зарегистрировать аккаунт. ' +
                     'Попробуй другое имя пользователя.',
-
                     409,
-
                     'USERNAME_UNAVAILABLE'
                 );
             }
@@ -88,10 +67,9 @@ class AuthService {
     static async login(body) {
         const data = validateLogin(body);
 
-        const user =
-            await UsersRepository.findByUsername(
-                data.username
-            );
+        const user = await UsersRepository.findByUsername(
+            data.username
+        );
 
         if (!dummyHash) {
             throw new Error(
@@ -103,11 +81,10 @@ class AuthService {
             ? user.password_hash
             : dummyHash;
 
-        const passwordMatches =
-            await argon2.verify(
-                passwordHash,
-                data.password
-            );
+        const passwordMatches = await PasswordService.verify(
+            passwordHash,
+            data.password
+        );
 
         if (
             !user ||
