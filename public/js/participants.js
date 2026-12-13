@@ -24,48 +24,9 @@ class ParticipantsDirectory {
     `;
 
     constructor() {
-        this.currentUserId = 6;
+        this.users = [];
 
-        // Временные данные до подключения API
-
-        this.users = [
-            {
-                id: 1,
-                name: 'Александр',
-                username: 'alexander',
-                avatar: null,
-                createdAt: '2026-12-08'
-            },
-            {
-                id: 2,
-                name: 'Мадина',
-                username: 'madina',
-                avatar: null,
-                createdAt: '2026-12-09'
-            },
-            {
-                id: 3,
-                name: 'Фарид',
-                username: 'farid',
-                avatar: null,
-                createdAt: '2026-12-10'
-            },
-            {
-                id: 4,
-                name: 'Амина',
-                username: 'amina',
-                avatar: null,
-                createdAt: '2026-12-08'
-            },
-            {
-                id: 5,
-                name: 'Даниил',
-                username: 'daniel',
-                avatar: null,
-                createdAt: '2026-12-11'
-            }
-        ];
-
+        this.currentUserId = null;
         this.elements = {
             search: document.getElementById(
                 'participant-search'
@@ -320,16 +281,66 @@ class ParticipantsDirectory {
             }
         );
     }
-}
 
-document.addEventListener('DOMContentLoaded', () => {
-    if (!document.getElementById('participants-list')) {
-        return;
+
+    async loadUsers() {
+        try {
+            const currentUser =
+                await Session.requireAuth();
+
+            if (!currentUser) return;
+
+            this.currentUserId =
+                currentUser.id;
+
+            const { users } =
+                await API.get('/users');
+
+            this.setUsers(users);
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('/login');
+
+                return;
+            }
+
+            this.setUsers([]);
+
+            throw error;
+        }
     }
 
-    const directory = new ParticipantsDirectory();
+}
 
-    // Временно для разработки
 
-    window.directory = directory;
-});
+document.addEventListener(
+    'DOMContentLoaded',
+
+    async () => {
+        const directory =
+            new ParticipantsDirectory();
+
+        window.participantsDirectory =
+            directory;
+
+        const status =
+            document.getElementById(
+                'participants-status'
+            );
+
+        try {
+            status.textContent =
+                'Загрузка участников...';
+
+            await directory.loadUsers();
+
+            status.textContent = '';
+
+        } catch (error) {
+            status.textContent =
+                'Не удалось загрузить участников. ' +
+                error.message;
+        }
+    }
+);

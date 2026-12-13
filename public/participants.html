@@ -14,6 +14,9 @@
 
     <script src="/js/ui/avatar.js" defer></script>
     <script src="/js/ui/select.js" defer></script>
+    <script src="/js/api.js" defer></script>
+    <script src="/js/session.js" defer></script>
+    <script src="/js/navigation.js" defer></script>
     <script src="/js/participants.js" defer></script>
     <script src="/js/snow.js" defer></script>
 </head>
@@ -40,76 +43,47 @@
     </header>
 
     <main class="container directory">
-
         <div class="directory-heading">
-
-            <span class="hero-eyebrow">
-                Адресная книга
-            </span>
-
-            <h1>Кого поздравим?</h1>
-
-            <p>
-                Подари немного тепла тем, кого знаешь.
-            </p>
-
+            <span class="hero-eyebrow"> Адресная книга </span>
+            <h1> Кого поздравим? </h1>
+            <p> Подари немного тепла тем, кого знаешь. </p>
         </div>
+
+        <p id="participants-status" class="participants-status" role="status" aria-live="polite"></p>
 
         <section class="directory-content" aria-label="Участники проекта">
 
             <!-- Search and sorting -->
 
             <div class="directory-toolbar">
-
                 <div class="ui-search">
-
                     <svg class="ui-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round" aria-hidden="true">
                         <circle cx="10.5" cy="10.5" r="6.5" />
-
                         <path d="m16 16 5 5" />
                     </svg>
-
                     <input type="search" id="participant-search" placeholder="Найти участника..."
                         aria-label="Поиск участника" autocomplete="off">
-
                     <button class="ui-search-clear" id="clear-search" type="button" aria-label="Очистить поиск" hidden>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                             stroke-linecap="round" aria-hidden="true">
                             <path d="M6 6l12 12M18 6L6 18" />
                         </svg>
                     </button>
-
                 </div>
-
                 <div class="directory-sort">
-
                     <select id="participant-sort" aria-label="Сортировка участников">
-                        <option value="name-asc">
-                            От А до Я
-                        </option>
-
-                        <option value="name-desc">
-                            От Я до А
-                        </option>
-
-                        <option value="newest">
-                            Сначала новые
-                        </option>
+                        <option value="name-asc"> От А до Я </option>
+                        <option value="name-desc"> От Я до А </option>
+                        <option value="newest"> Сначала новые </option>
                     </select>
-
                 </div>
-
             </div>
 
             <!-- Results counter -->
 
             <div class="directory-meta">
-
-                <span id="participants-count" aria-live="polite">
-                    Участников: 0
-                </span>
-
+                <span id="participants-count" aria-live="polite"> Участников: 0 </span>
             </div>
 
             <!-- Participants -->
@@ -122,23 +96,15 @@
                 <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
                     stroke-linecap="round" aria-hidden="true">
                     <circle cx="10" cy="10" r="6" />
-
                     <path d="m14.5 14.5 5.5 5.5" />
                     <path d="M8 10h4" />
                 </svg>
-
-                <h2>Никого не нашли</h2>
-
-                <p>
-                    Попробуй изменить поисковый запрос.
-                </p>
-
+                <h2> Никого не нашли </h2>
+                <p> Попробуй изменить поисковый запрос. </p>
                 <button class="button button-secondary" id="reset-search" type="button">
                     Сбросить поиск
                 </button>
-
             </div>
-
         </section>
 
         <footer class="directory-footer">

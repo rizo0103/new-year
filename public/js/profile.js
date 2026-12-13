@@ -1,64 +1,21 @@
-
 class ProfilePage {
-    constructor() {
-        this.form =
-            document.getElementById('profile-form');
+    constructor(user) {
+        this.form = document.getElementById('profile-form');
 
-        // Mock data for frontend development.
-
-        this.user = {
-            id: 6,
-            name: 'Мухаммадризо',
-            username: 'username',
-            avatar: null,
-            discoverable: false,
-
-            stats: {
-                received: 15,
-                sent: 6
-            }
-        };
+        this.user = user;
+        this.isSaving = false;
 
         this.elements = {
-            avatar: document.getElementById(
-                'profile-avatar'
-            ),
-
-            displayName: document.getElementById(
-                'profile-display-name'
-            ),
-
-            displayUsername: document.getElementById(
-                'profile-display-username'
-            ),
-
-            name: document.getElementById(
-                'profile-name'
-            ),
-
-            username: document.getElementById(
-                'profile-username'
-            ),
-
-            discoverable: document.getElementById(
-                'profile-discoverable'
-            ),
-
-            received: document.getElementById(
-                'received-total'
-            ),
-
-            sent: document.getElementById(
-                'sent-total'
-            ),
-
-            status: document.getElementById(
-                'profile-status'
-            ),
-
-            logout: document.getElementById(
-                'logout-button'
-            )
+            avatar: document.getElementById('profile-avatar'),
+            displayName: document.getElementById('profile-display-name'),
+            displayUsername: document.getElementById('profile-display-username'),
+            name: document.getElementById('profile-name'),
+            username: document.getElementById('profile-username'),
+            discoverable: document.getElementById('profile-discoverable'),
+            received: document.getElementById('received-total'),
+            sent: document.getElementById('sent-total'),
+            status: document.getElementById('profile-status'),
+            logout: document.getElementById('logout-button')
         };
 
         this.init();
@@ -105,36 +62,71 @@ class ProfilePage {
         };
     }
 
-    save() {
+    async save() {
+        if (this.isSaving) return;
+
         const data = this.getProfileData();
 
-        if (
-            data.name.length < 2 ||
-            data.name.length > 50
-        ) {
-            this.elements.name.setAttribute(
-                'aria-invalid',
-                'true'
-            );
+        const name = data.name.trim();
 
+        if (name.length < 2 || name.length > 50) {
             this.elements.status.textContent =
                 'Имя должно содержать от 2 до 50 символов.';
-
-            this.elements.name.focus();
 
             return;
         }
 
-        this.user = {
-            ...this.user,
-            ...data
-        };
+        const submitButton =
+            this.form.querySelector('[type="submit"]');
 
-        this.render();
+        const originalText =
+            submitButton.textContent;
 
-        this.elements.status.textContent =
-            'Профиль обновлён в тестовом режиме. ' +
-            'Сохранение на сервер пока не подключено.';
+        this.isSaving = true;
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            'Сохранение...';
+
+        this.elements.status.textContent = '';
+
+        try {
+            const { user } = await API.patch(
+                '/users/me',
+                {
+                    name,
+                    discoverable: data.discoverable
+                }
+            );
+
+            this.user = user;
+
+            Session.setUser(user);
+
+            this.render();
+
+            this.elements.status.textContent =
+                'Изменения успешно сохранены.';
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('/login');
+
+                return;
+            }
+
+            this.elements.status.textContent =
+                error.message;
+
+        } finally {
+            this.isSaving = false;
+
+            submitButton.disabled = false;
+
+            submitButton.textContent =
+                originalText;
+        }
     }
 
     logout() {
@@ -177,10 +169,38 @@ class ProfilePage {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    if (!document.getElementById('profile-form')) {
-        return;
-    }
 
-    window.profilePage = new ProfilePage();
-});
+document.addEventListener(
+    'DOMContentLoaded',
+
+    async () => {
+        const form =
+            document.getElementById('profile-form');
+
+        if (!form) return;
+
+        try {
+            const sessionUser =
+                await Session.requireAuth();
+
+            if (!sessionUser) return;
+
+            const { user } =
+                await API.get('/users/me');
+
+            window.profilePage =
+                new ProfilePage(user);
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('/login');
+
+                return;
+            }
+
+            document.getElementById(
+                'profile-status'
+            ).textContent = error.message;
+        }
+    }
+);

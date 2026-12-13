@@ -30,21 +30,12 @@ class GiftWorkshop {
             }
         ];
 
-        this.users = [
-            { id: 1, name: 'Александр' },
-            { id: 2, name: 'Мадина' },
-            { id: 3, name: 'Фарид' },
-            { id: 4, name: 'Амина' },
-            { id: 5, name: 'Даниил' }
-        ];
+        this.users = [];
 
+        this.currentUser = null;
         this.selectedStyle = 'cranberry';
 
         // Временные данные до авторизации
-        this.currentUser = {
-            id: 6,
-            name: 'Мухаммадризо'
-        };
 
         this.elements = {
             recipient:
@@ -376,15 +367,102 @@ class GiftWorkshop {
         );
     }
 
-}
 
-document.addEventListener('DOMContentLoaded', () => {
-    if (!document.getElementById('gift-form')) {
-        return;
+    setRecipients(users) {
+        this.users = users;
+
+        const select = document.getElementById(
+            'recipient'
+        );
+
+        const placeholder =
+            document.createElement('option');
+
+        placeholder.value = '';
+
+        placeholder.textContent =
+            'Выберите получателя';
+
+        placeholder.disabled = true;
+
+        placeholder.selected = true;
+
+        select.replaceChildren(placeholder);
+
+        for (const user of users) {
+            const option =
+                document.createElement('option');
+
+            option.value = String(user.id);
+
+            option.textContent =
+                `${user.name} (@${user.username})`;
+
+            select.appendChild(option);
+        }
     }
 
-    const workshop = new GiftWorkshop();
+    async loadRecipients() {
+        const user =
+            await Session.requireAuth();
 
-    // Временно для разработки
-    window.workshop = workshop;
-});
+        if (!user) return;
+
+        this.currentUser = user;
+
+        const { users } =
+            await API.get('/users');
+
+        this.setRecipients(users);
+
+        // Данные уже получены с сервера.
+        this.applyRecipientFromURL();
+
+        // Если такой метод есть в текущем классе,
+        // обновляем существующий предпросмотр.
+        if (typeof this.updatePreview === 'function') {
+            this.updatePreview();
+        }
+    }
+
+}
+
+
+document.addEventListener(
+    'DOMContentLoaded',
+
+    async () => {
+        try {
+            const user =
+                await Session.requireAuth();
+
+            if (!user) return;
+
+            const workshop =
+                new GiftWorkshop();
+
+            window.giftWorkshop =
+                workshop;
+
+            await workshop.loadRecipients();
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('/login');
+
+                return;
+            }
+
+            const status =
+                document.getElementById(
+                    'workshop-status'
+                );
+
+            if (status) {
+                status.textContent =
+                    'Не удалось загрузить получателей. ' +
+                    error.message;
+            }
+        }
+    }
+);

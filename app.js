@@ -6,6 +6,7 @@ const { rateLimit } = require('express-rate-limit');
 const { sessionMiddleware, sessionStore } = require('./server/config/session');
 const { csrfProtection } = require('./server/middleware/csrf.middleware');
 const errorMiddleware = require('./server/middleware/error.middleware');
+const usersRoutes = require('./server/routes/users.routes');
 const authRoutes = require('./server/routes/auth.routes');
 const AuthService = require('./server/services/auth.service');
 
@@ -81,6 +82,7 @@ app.use('/api', express.json({ limit: '16kb' }));
 app.use('/api', sessionMiddleware);
 app.use('/api', csrfProtection);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', usersRoutes);
 
 app.get('/api/health', (req, res) => {
 

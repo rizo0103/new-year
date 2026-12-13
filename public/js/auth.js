@@ -14,6 +14,11 @@ class AuthPage {
         this.submitButton =
             form.querySelector('[type="submit"]');
 
+        this.isSubmitting = false;
+
+        this.defaultButtonText =
+            this.submitButton.textContent.trim();
+
         this.init();
     }
 
@@ -47,6 +52,7 @@ class AuthPage {
             '[aria-invalid="true"]'
         ).forEach(element => {
             element.removeAttribute('aria-invalid');
+            element.removeAttribute('aria-errormessage');
         });
 
         this.showStatus('');
@@ -54,9 +60,10 @@ class AuthPage {
 
     showError(field, message) {
         if (field) {
-            field.setAttribute('aria-invalid', 'true');
-
-            this.status.id = 'auth-status';
+            field.setAttribute(
+                'aria-invalid',
+                'true'
+            );
 
             field.setAttribute(
                 'aria-errormessage',
@@ -74,8 +81,14 @@ class AuthPage {
     validate() {
         this.clearErrors();
 
-        const username = this.getField('username');
-        const password = this.getField('password');
+        const username =
+            this.getField('username');
+
+        const password =
+            this.getField('password');
+
+        const passwordLength =
+            Array.from(password.value).length;
 
         if (this.mode === 'register') {
             const name = this.getField('name');
@@ -109,7 +122,7 @@ class AuthPage {
             );
         }
 
-        if (password.value.length > 128) {
+        if (passwordLength > 128) {
             return this.showError(
                 password,
                 'Пароль не должен превышать 128 символов.'
@@ -120,7 +133,7 @@ class AuthPage {
             const confirmPassword =
                 this.getField('confirmPassword');
 
-            if (password.value.length < 15) {
+            if (passwordLength < 15) {
                 return this.showError(
                     password,
                     'Пароль должен содержать не менее 15 символов.'
@@ -140,40 +153,115 @@ class AuthPage {
         return true;
     }
 
-    submit() {
+    setLoading(loading) {
+        this.isSubmitting = loading;
+
+        this.submitButton.disabled = loading;
+
+        this.form.setAttribute(
+            'aria-busy',
+            String(loading)
+        );
+
+        this.submitButton.textContent = loading
+            ? this.mode === 'register'
+                ? 'Создаём аккаунт...'
+                : 'Входим...'
+            : this.defaultButtonText;
+    }
+
+    async submit() {
+        if (this.isSubmitting) return;
+
         if (!this.validate()) return;
 
-        // Temporary frontend-only implementation.
-        // Do not store or log credentials.
+        const payload = {
+            username: this.getField('username')
+                .value.trim().toLowerCase(),
 
-        this.showStatus(
-            'Проверка формы пройдена. ' +
-            'Серверная авторизация пока не подключена.',
-            'success'
-        );
+            password: this.getField('password').value
+        };
+
+        if (this.mode === 'register') {
+            payload.name =
+                this.getField('name').value.trim();
+
+            payload.discoverable =
+                this.getField('discoverable')?.checked
+                === true;
+        }
+
+        const endpoint =
+            this.mode === 'register'
+                ? '/auth/register'
+                : '/auth/login';
+
+        this.setLoading(true);
+
+        try {
+            await API.post(endpoint, payload);
+
+            this.form.reset();
+
+            this.showStatus(
+                this.mode === 'register'
+                    ? 'Аккаунт успешно создан!'
+                    : 'Ты успешно вошёл!',
+                'success'
+            );
+
+            window.location.replace('/');
+
+        } catch (error) {
+            this.showStatus(
+                error.message ||
+                'Не удалось выполнить запрос.',
+                'error'
+            );
+
+        } finally {
+            this.setLoading(false);
+        }
     }
 
     bindEvents() {
-        this.form.addEventListener('submit', event => {
-            event.preventDefault();
+        this.form.addEventListener(
+            'submit',
+            event => {
+                event.preventDefault();
 
-            this.submit();
-        });
+                this.submit();
+            }
+        );
 
-        this.form.addEventListener('input', event => {
-            event.target.removeAttribute('aria-invalid');
+        this.form.addEventListener(
+            'input',
+            event => {
+                event.target.removeAttribute(
+                    'aria-invalid'
+                );
 
-            this.showStatus('');
-        });
+                event.target.removeAttribute(
+                    'aria-errormessage'
+                );
+
+                if (!this.isSubmitting) {
+                    this.showStatus('');
+                }
+            }
+        );
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const form =
-        document.getElementById('login-form') ||
-        document.getElementById('register-form');
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+        const form =
+            document.getElementById('login-form') ||
+            document.getElementById('register-form');
 
-    if (!form) return;
+        if (!form) return;
 
-    new AuthPage(form);
-});
+        new AuthPage(form);
+    }
+);

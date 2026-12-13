@@ -304,3 +304,14 @@
         transition: none;
     }
 }
+
+.participants-status {
+    color: var(--ui-text);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 16px 0;
+}
+
+.participants-status:empty {
+    display: none;
+}
