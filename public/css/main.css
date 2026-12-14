@@ -411,3 +411,28 @@ button {
         display: none;
     }
 }
+.site-music-toggle {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 10;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    background: rgba(24, 22, 31, 0.72);
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.site-music-toggle:hover,
+.site-music-toggle:focus-visible {
+    background: rgba(24, 22, 31, 0.92);
+}
+
+.site-music-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
