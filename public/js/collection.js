@@ -24,7 +24,7 @@ class GiftCollection {
         </svg>
     `;
 
-    constructor() {
+    constructor(gifts) {
         this.activeTab = 'received';
 
         this.giftOpening = new GiftOpening();
@@ -83,76 +83,9 @@ class GiftCollection {
             )
         };
 
-        this.gifts = this.createMockData();
+        this.gifts = gifts;
 
         this.init();
-    }
-
-    createMockData() {
-        const names = [
-            'Александр',
-            'Мадина',
-            'Фарид',
-            'Амина',
-            'Даниил'
-        ];
-
-        const messages = [
-            'Желаю тебе счастья, здоровья и успехов!',
-            'Пусть новый год принесёт много радостных моментов.',
-            'Пусть сбудутся все самые заветные мечты!'
-        ];
-
-        const createGifts = (count, type) => {
-            return Array.from(
-                { length: count },
-                (_, index) => ({
-                    id: `${type}-${index + 1}`,
-
-                    type,
-
-                    style: GiftCollection.styles[
-                        index % GiftCollection.styles.length
-                    ],
-
-                    title: [
-                        'С Новым годом!',
-                        'Немного тепла этой зимой',
-                        'Счастливого 2027 года!'
-                    ][index % 3],
-
-                    message: messages[
-                        index % messages.length
-                    ],
-
-                    sender: type === 'sent'
-                        ? 'Мухаммадризо'
-                        : names[index % names.length],
-
-                    recipient: names[
-                        index % names.length
-                    ],
-
-                    anonymous: index % 5 === 4,
-
-                    opened: index % 3 === 0,
-
-                    createdAt: new Date(
-                        Date.UTC(
-                            2026,
-                            11,
-                            11 - (index % 7)
-                        )
-                    ).toISOString()
-                })
-            );
-        };
-
-        return {
-            received: createGifts(15, 'received'),
-            sent: createGifts(6, 'sent'),
-            public: createGifts(8, 'public')
-        };
     }
 
     init() {
@@ -211,7 +144,7 @@ class GiftCollection {
     getSender(gift) {
         return gift.anonymous
             ? 'Тайный отправитель'
-            : gift.sender;
+            : gift.sender || 'Тайный отправитель';
     }
 
     getVisibleTitle(gift) {
@@ -266,7 +199,7 @@ class GiftCollection {
 
                 const person = this.normalize(
                     this.activeTab === 'sent'
-                        ? gift.recipient
+                        ? (gift.recipient || 'Для всех')
                         : this.getSender(gift)
                 );
 
@@ -340,10 +273,13 @@ class GiftCollection {
 
         person.className = 'collection-item-person';
 
-        person.textContent =
-            this.activeTab === 'sent'
-                ? `Для: ${gift.recipient}`
-                : `От: ${this.getSender(gift)}`;
+        if (this.activeTab === 'sent') {
+            person.textContent = gift.type === 'public'
+                ? 'Для всех'
+                : `Для: ${gift.recipient}`;
+        } else {
+            person.textContent = `От: ${this.getSender(gift)}`;
+        }
 
         const date =
             document.createElement('time');
@@ -362,7 +298,13 @@ class GiftCollection {
         status.className = 'collection-item-status';
 
         if (this.activeTab === 'sent') {
-            status.textContent = 'Отправлен';
+            const moderationLabels = {
+                pending: 'На модерации',
+                hidden: 'Скрыт'
+            };
+
+            status.textContent =
+                moderationLabels[gift.moderationStatus] || 'Отправлен';
         } else if (!gift.opened) {
             status.textContent = 'Не открыт';
 
@@ -386,29 +328,7 @@ class GiftCollection {
     }
 
     openGift(gift, trigger) {
-        const isSent = this.activeTab === 'sent';
-
-        // Отправитель просматривает собственную открытку.
-        // Это не должно изменять статус получателя.
-
-        const viewGift = {
-            ...gift,
-
-            sender: this.getSender(gift),
-
-            opened: isSent ? true : gift.opened
-        };
-
-        this.giftOpening.show(
-            viewGift,
-            () => {
-                if (isSent) return;
-
-                gift.opened = true;
-
-                this.render();
-            }
-        );
+        this.giftOpening.show(gift, () => this.render());
 
         const dialog = this.giftOpening.dialog;
 
@@ -418,7 +338,7 @@ class GiftCollection {
                 const replacement = Array.from(
                     this.elements.list.children
                 ).find(element =>
-                    element.dataset.id === gift.id
+                    element.dataset.id === String(gift.id)
                 );
 
                 if (replacement) {
@@ -566,24 +486,34 @@ class GiftCollection {
 document.addEventListener(
     'DOMContentLoaded',
     async () => {
-        if (!document.getElementById('collection-list')) {
-            return;
-        }
+        const status = document.getElementById('collection-count');
+        status.textContent = 'Загрузка подарков...';
 
         try {
-            await ComponentLoader.load(
-                '#gift-dialog-mount',
-                'gift-dialog'
-            );
+            const user = await Session.requireAuth();
 
-            window.collection = new GiftCollection();
+            if (!user) return;
+
+            const [received, sent, publicGifts] = await Promise.all([
+                API.get('/gifts/received'),
+                API.get('/gifts/sent'),
+                API.get('/gifts/public'),
+                ComponentLoader.load('#gift-dialog-mount', 'gift-dialog')
+            ]);
+
+            window.collection = new GiftCollection({
+                received: received.gifts,
+                sent: sent.gifts,
+                public: publicGifts.gifts
+            });
         } catch (error) {
-            console.error(error);
+            if (error.status === 401) {
+                window.location.replace('/login');
+                return;
+            }
 
-            document.getElementById(
-                'collection-count'
-            ).textContent =
-                'Не удалось загрузить коллекцию.';
+            console.error(error);
+            status.textContent = 'Не удалось загрузить коллекцию.';
         }
     }
 );
