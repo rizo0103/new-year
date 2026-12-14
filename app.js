@@ -66,6 +66,10 @@ app.use(
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/favicon.ico', (req, res) => {
+    res.redirect('/assets/gifts/cranberry.webp');
+});
+
 app.use('/api', rateLimit({
     windowMs: 60 * 1000,
     limit: 120,
