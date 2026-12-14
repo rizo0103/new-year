@@ -4,9 +4,39 @@ const crypto = require('crypto');
 const AppError =
     require('../utils/app-error');
 
-const appOrigin = new URL(
-    process.env.APP_URL
-).origin;
+const allowedOrigins = new Set(
+    [
+        process.env.APP_URL,
+        ...(process.env.APP_ALLOWED_ORIGINS || '')
+            .split(',')
+            .map(value => value.trim())
+            .filter(Boolean)
+    ].map(value => {
+        const url = new URL(value);
+
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            throw new Error('Expected an HTTP or HTTPS origin');
+        }
+
+        return url.origin;
+    })
+);
+
+function getRequestOrigin(req) {
+    const origin = req.get('Origin');
+
+    if (origin !== undefined) return origin;
+
+    const referer = req.get('Referer');
+
+    if (!referer) return null;
+
+    try {
+        return new URL(referer).origin;
+    } catch {
+        return null;
+    }
+}
 
 function createCsrfToken() {
     return crypto.randomBytes(32)
@@ -54,9 +84,7 @@ function csrfProtection(req, res, next) {
         return next();
     }
 
-    if (
-        req.get('Origin') !== appOrigin
-    ) {
+    if (!allowedOrigins.has(getRequestOrigin(req))) {
         return next(
             new AppError(
                 'Недопустимый источник запроса.',

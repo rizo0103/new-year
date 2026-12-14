@@ -23,8 +23,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
 
-            const { gifts } =
-                await API.get('/gifts/received');
+            const [received, publicGifts] = await Promise.all([
+                API.get('/gifts/received'),
+                API.get('/gifts/public')
+            ]);
+
+            const gifts = [...received.gifts, ...publicGifts.gifts];
+
+            gifts.sort((a, b) =>
+                new Date(b.createdAt) - new Date(a.createdAt) ||
+                b.id - a.id
+            );
 
             pyramid.setGifts(gifts);
 

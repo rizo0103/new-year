@@ -26,8 +26,8 @@ CREATE TABLE IF NOT EXISTS gifts (
         'burgundy',
         'kraft'
     ) NOT NULL DEFAULT 'cranberry',
-    title VARCHAR(60) NOT NULL,
-    message VARCHAR(1000) NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
     is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
     moderation_status ENUM(
         'pending',
