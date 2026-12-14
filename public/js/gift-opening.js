@@ -82,30 +82,61 @@ class GiftOpening {
         }
     }
 
-    unwrap() {
-        if (
-            this.isOpening ||
-            !this.currentGift
-        ) return;
 
-        this.isOpening = true;
-        this.unwrapButton.disabled = true;
-
-        const reducedMotion = window.matchMedia(
-            '(prefers-reduced-motion: reduce)'
-        ).matches;
-
-        if (reducedMotion) {
-            this.finishOpening();
+    async unwrap() {
+        if (this.isOpening || !this.currentGift) {
             return;
         }
 
-        this.image.classList.add('is-opening');
+        const gift = this.currentGift;
 
-        this.animationTimer = setTimeout(() => {
+        this.isOpening = true;
+
+        const button =
+            document.getElementById('unwrap-gift');
+
+        button.disabled = true;
+
+        const originalText = button.textContent;
+
+        button.textContent = 'Открываем...';
+
+        try {
+            const { gift: openedGift } =
+                await API.post(
+                    `/gifts/${gift.id}/open`
+                );
+
+            Object.assign(gift, openedGift);
+
+            if (
+                this.currentGift !== gift ||
+                !document.getElementById('gift-dialog').open
+            ) {
+                return;
+            }
+
             this.finishOpening();
-        }, 750);
+
+        } catch (error) {
+            button.textContent =
+                'Повторить попытку';
+
+            console.error(
+                '[Gift Opening]',
+                error.code || error.name
+            );
+
+        } finally {
+            this.isOpening = false;
+            button.disabled = false;
+
+            if (button.textContent === 'Открываем...') {
+                button.textContent = originalText;
+            }
+        }
     }
+
 
     finishOpening() {
         if (

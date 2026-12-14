@@ -1,7 +1,10 @@
 require('dotenv').config();
 
-const { pool, testConnection, closePool } = require('./server/config/database');
 const helmet = require('helmet');
+const express = require('express');
+const path = require('path');
+
+const { pool, testConnection, closePool } = require('./server/config/database');
 const { rateLimit } = require('express-rate-limit');
 const { sessionMiddleware, sessionStore } = require('./server/config/session');
 const { csrfProtection } = require('./server/middleware/csrf.middleware');
@@ -9,9 +12,9 @@ const errorMiddleware = require('./server/middleware/error.middleware');
 const usersRoutes = require('./server/routes/users.routes');
 const authRoutes = require('./server/routes/auth.routes');
 const AuthService = require('./server/services/auth.service');
+const giftsRoutes = require('./server/routes/gifts.routes');
+const adminRoutes = require('./server/routes/admin.routes');
 
-const express = require('express');
-const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -83,6 +86,8 @@ app.use('/api', sessionMiddleware);
 app.use('/api', csrfProtection);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
+app.use('/api/gifts', giftsRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (req, res) => {
 

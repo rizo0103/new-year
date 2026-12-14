@@ -1,7 +1,8 @@
 
 class GiftWorkshop {
-    constructor() {
+    constructor(user) {
         this.form = document.getElementById('gift-form');
+        this.isSending = false;
 
         this.styles = [
             {
@@ -32,7 +33,7 @@ class GiftWorkshop {
 
         this.users = [];
 
-        this.currentUser = null;
+        this.currentUser = user;
         this.selectedStyle = 'cranberry';
 
         // Временные данные до авторизации
@@ -83,8 +84,6 @@ class GiftWorkshop {
 
 
     init() {
-        this.renderRecipients();
-
         this.recipientSelect = new UISelect(
             this.elements.recipient,
             {
@@ -98,13 +97,7 @@ class GiftWorkshop {
 
         this.renderStyles();
         this.bindEvents();
-
         this.updateGiftType();
-
-        // Автоматический выбор получателя
-
-        this.applyRecipientFromURL();
-
         this.updatePreview();
     }
     renderRecipients() {
@@ -223,7 +216,7 @@ class GiftWorkshop {
         this.elements.previewAuthor.textContent =
             this.elements.anonymous.checked
                 ? 'Тайный отправитель'
-                : this.currentUser.name;
+                : (this.currentUser?.name || 'Отправитель');
 
         this.elements.counter.textContent =
             `${message.length} / 1000`;
@@ -304,37 +297,69 @@ class GiftWorkshop {
         };
     }
 
-    prepareGift() {
-        const gift = this.getGiftData();
 
-        if (!gift.title || !gift.message) {
-            this.elements.status.textContent =
-                'Заполни заголовок и поздравление.';
+    async prepareGift() {
+        if (this.isSending) return;
+
+        const data = this.getGiftData();
+
+        const status = this.elements.status;
+
+        if (
+            data.type === 'personal' &&
+            !data.recipientId
+        ) {
+            status.textContent =
+                'Выбери получателя.';
 
             return;
         }
 
-        if (gift.type === 'personal') {
-            const recipientExists = this.users.some(
-                user => user.id === gift.recipientId
-            );
+        if (!data.title.trim() || !data.message.trim()) {
+            status.textContent =
+                'Заполни поздравление.';
 
-            if (
-                !recipientExists ||
-                gift.recipientId === this.currentUser.id
-            ) {
-                this.elements.status.textContent =
-                    'Выбери получателя подарка.';
-
-                return;
-            }
+            return;
         }
 
-        console.log('Prepared gift:', gift);
+        if (Array.from(data.title).length > 60) {
+            status.textContent =
+                'Слишком длинный заголовок.';
 
-        this.elements.status.textContent =
-            'Подарок подготовлен! ' +
-            'Это тестовый режим — отправка пока не подключена.';
+            return;
+        }
+
+        if (Array.from(data.message).length > 1000) {
+            status.textContent =
+                'Слишком длинное поздравление.';
+
+            return;
+        }
+
+        this.isSending = true;
+
+        status.textContent =
+            'Отправляем поздравление...';
+
+        try {
+            const { gift } = await API.post(
+                '/gifts',
+                data
+            );
+
+            status.textContent =
+                gift.moderationStatus === 'pending'
+                    ? 'Поздравление отправлено на модерацию.'
+                    : 'Подарок успешно отправлен!';
+
+            window.location.assign('/gifts?tab=sent');
+
+        } catch (error) {
+            status.textContent = error.message;
+
+        } finally {
+            this.isSending = false;
+        }
     }
 
 
@@ -368,23 +393,24 @@ class GiftWorkshop {
     }
 
 
+
     setRecipients(users) {
+        if (!Array.isArray(users)) {
+            throw new Error(
+                'Некорректный список получателей.'
+            );
+        }
+
         this.users = users;
 
-        const select = document.getElementById(
-            'recipient'
-        );
+        const select = this.elements.recipient;
 
         const placeholder =
             document.createElement('option');
 
         placeholder.value = '';
-
-        placeholder.textContent =
-            'Выберите получателя';
-
+        placeholder.textContent = 'Выбери получателя';
         placeholder.disabled = true;
-
         placeholder.selected = true;
 
         select.replaceChildren(placeholder);
@@ -394,69 +420,66 @@ class GiftWorkshop {
                 document.createElement('option');
 
             option.value = String(user.id);
+            option.textContent = user.name;
 
-            option.textContent =
-                `${user.name} (@${user.username})`;
+            option.dataset.name = user.name;
+            option.dataset.username = user.username;
+
+            if (user.avatar) {
+                option.dataset.avatar = user.avatar;
+            }
 
             select.appendChild(option);
         }
+
+        this.recipientSelect?.sync();
     }
 
     async loadRecipients() {
-        const user =
-            await Session.requireAuth();
-
-        if (!user) return;
-
-        this.currentUser = user;
-
-        const { users } =
-            await API.get('/users');
+        const { users } = await API.get('/users');
 
         this.setRecipients(users);
 
-        // Данные уже получены с сервера.
         this.applyRecipientFromURL();
-
-        // Если такой метод есть в текущем классе,
-        // обновляем существующий предпросмотр.
-        if (typeof this.updatePreview === 'function') {
-            this.updatePreview();
-        }
+        this.updatePreview();
     }
+
 
 }
 
+document.addEventListener('DOMContentLoaded', async () => {
+        const status =
+            document.getElementById('form-status');
 
-document.addEventListener(
-    'DOMContentLoaded',
-
-    async () => {
         try {
+            if (status) {
+                status.textContent =
+                    'Загрузка получателей...';
+            }
+
             const user =
                 await Session.requireAuth();
 
             if (!user) return;
 
             const workshop =
-                new GiftWorkshop();
+                new GiftWorkshop(user);
 
-            window.giftWorkshop =
-                workshop;
+            window.giftWorkshop = workshop;
 
             await workshop.loadRecipients();
+
+            if (status) {
+                status.textContent = '';
+            }
 
         } catch (error) {
             if (error.status === 401) {
                 window.location.replace('/login');
-
                 return;
             }
 
-            const status =
-                document.getElementById(
-                    'workshop-status'
-                );
+            console.error('[GiftWorkshop]', error);
 
             if (status) {
                 status.textContent =

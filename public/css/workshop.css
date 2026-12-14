@@ -390,3 +390,10 @@
         transform: none;
     }
 }
+
+.privacy-note {
+    color: var(--ui-placeholder);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 8px;
+}

@@ -101,3 +101,20 @@ CREATE TABLE IF NOT EXISTS gift_reports (
     UNIQUE KEY uq_report_user_gift (gift_id, reporter_id),
     INDEX idx_reports_status (status, created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_audit_logs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    gift_id INT UNSIGNED NOT NULL,
+    admin_id INT UNSIGNED NOT NULL,
+    action ENUM(
+        'view',
+        'edit',
+        'approve',
+        'hide',
+        'restore'
+    ) NOT NULL,
+    reason VARCHAR(500) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_audit_gift (gift_id, created_at),
+    INDEX idx_audit_admin (admin_id, created_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

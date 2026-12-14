@@ -245,10 +245,15 @@ class ParticipantsDirectory {
     }
 
     setUsers(users) {
+        if (!Array.isArray(users)) {
+            throw new Error(
+                'Некорректный список участников.'
+            );
+        }
+
         this.users = users;
         this.render();
     }
-
     bindEvents() {
         this.elements.search.addEventListener(
             'input',
@@ -313,34 +318,41 @@ class ParticipantsDirectory {
 
 }
 
+document.addEventListener('DOMContentLoaded', async () => {
+    const status =
+        document.getElementById(
+            'participants-status'
+        );
 
-document.addEventListener(
-    'DOMContentLoaded',
+    try {
+        if (status) {
+            status.textContent =
+                'Загрузка участников...';
+        }
 
-    async () => {
         const directory =
             new ParticipantsDirectory();
 
         window.participantsDirectory =
             directory;
 
-        const status =
-            document.getElementById(
-                'participants-status'
-            );
+        await directory.loadUsers();
 
-        try {
-            status.textContent =
-                'Загрузка участников...';
-
-            await directory.loadUsers();
-
+        if (status) {
             status.textContent = '';
+        }
 
-        } catch (error) {
+    } catch (error) {
+        console.error(
+            '[ParticipantsDirectory]',
+            error
+        );
+
+        if (status) {
             status.textContent =
                 'Не удалось загрузить участников. ' +
                 error.message;
         }
     }
+}
 );
