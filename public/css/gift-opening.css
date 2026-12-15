@@ -33,6 +33,7 @@
     min-height: 100dvh;
 
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 
@@ -323,4 +324,35 @@
     .opening-gift-image.is-opening {
         animation: none;
     }
+}
+.gift-report {
+    margin: 1rem auto 0;
+    width: min(100%, 28rem);
+    color: var(--color-text-secondary);
+    text-align: start;
+    font-size: .875rem;
+}
+
+.gift-report summary {
+    cursor: pointer;
+}
+
+.gift-report form:not([hidden]) {
+    display: grid;
+    gap: .5rem;
+    margin-block: .5rem;
+}
+
+.gift-report textarea {
+    width: 100%;
+    padding: .5rem;
+    color: var(--color-text);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+}
+
+.gift-report-note {
+    margin-top: .75rem;
+    font-size: .85rem;
 }

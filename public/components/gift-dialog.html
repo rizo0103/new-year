@@ -52,8 +52,21 @@
             </div>
 
             <time id="greeting-date"></time>
+            <p id="greeting-admin-edit" class="gift-report-note" hidden>Поздравление изменено администрацией</p>
 
         </article>
+
+        <div class="gift-report" id="gift-report" hidden>
+            <details>
+                <summary>Пожаловаться на подарок</summary>
+                <form id="gift-report-form">
+                    <label for="gift-report-reason">Причина жалобы</label>
+                    <textarea class="ui-textarea" id="gift-report-reason" name="reason" required maxlength="500" rows="3"></textarea>
+                    <button class="button button-secondary" type="submit">Отправить жалобу</button>
+                </form>
+                <p id="gift-report-status" role="status"></p>
+            </details>
+        </div>
 
     </div>
 </dialog>

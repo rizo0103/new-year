@@ -27,6 +27,9 @@ class GiftOpening {
 
         this.currentGift = null;
         this.onOpened = null;
+        this.report = document.getElementById('gift-report');
+        this.reportForm = document.getElementById('gift-report-form');
+        this.reportStatus = document.getElementById('gift-report-status');
 
         this.isOpening = false;
         this.animationTimer = null;
@@ -35,6 +38,11 @@ class GiftOpening {
     }
 
     bindEvents() {
+        this.reportForm?.addEventListener('submit', event => {
+            event.preventDefault();
+            this.submitReport();
+        });
+
         this.unwrapButton.addEventListener(
             'click',
             () => this.unwrap()
@@ -56,6 +64,7 @@ class GiftOpening {
 
         this.currentGift = gift;
         this.onOpened = onOpened;
+        if (this.report) this.report.hidden = !gift.canReport;
 
         this.image.src =
             `/assets/gifts/${gift.style}.webp`;
@@ -160,6 +169,9 @@ class GiftOpening {
 
         if (!gift) return;
 
+        const editNotice = document.getElementById('greeting-admin-edit');
+        if (editNotice) editNotice.hidden = !gift.editedByAdministration;
+
         document.getElementById(
             'greeting-title'
         ).textContent =
@@ -214,7 +226,41 @@ class GiftOpening {
         this.preview.hidden = false;
         this.card.hidden = true;
 
+        if (this.reportForm) {
+            this.reportForm.reset();
+            this.reportForm.querySelector('[type="submit"]').disabled = false;
+            this.reportForm.hidden = false;
+            this.report.querySelector('details').open = false;
+            this.report.hidden = true;
+            this.reportStatus.textContent = '';
+        }
+
         this.currentGift = null;
         this.onOpened = null;
+    }
+
+    async submitReport() {
+        const button = this.reportForm.querySelector('[type="submit"]');
+        const gift = this.currentGift;
+        if (!gift?.canReport || button.disabled) return;
+        const reason = this.reportForm.elements.reason.value.trim();
+        if (!reason) {
+            this.reportStatus.textContent = 'Укажи причину жалобы.';
+            return;
+        }
+
+        button.disabled = true;
+        this.reportStatus.textContent = 'Отправляем жалобу…';
+        try {
+            await API.post(`/gifts/${gift.id}/report`, { reason });
+            if (this.currentGift !== gift || !this.dialog.open) return;
+            this.reportForm.reset();
+            this.reportForm.hidden = true;
+            this.reportStatus.textContent = 'Жалоба отправлена.';
+        } catch (error) {
+            if (this.currentGift === gift && this.dialog.open) this.reportStatus.textContent = error.message;
+        } finally {
+            if (this.currentGift === gift) button.disabled = false;
+        }
     }
 }

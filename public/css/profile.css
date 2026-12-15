@@ -364,3 +364,6 @@
         margin-top: 40px;
     }
 }
+#profile-admin-link[hidden] {
+    display: none;
+}

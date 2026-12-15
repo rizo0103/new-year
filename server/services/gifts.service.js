@@ -10,6 +10,8 @@ const EncryptionService =
 
 const AppError =
     require('../utils/app-error');
+const { transaction } = require('../config/database');
+const { reason, fields } = require('../validators/admin.validator');
 
 const {
     validateGift,
@@ -64,6 +66,8 @@ class GiftsService {
                 : null,
 
             createdAt: gift.created_at,
+            editedByAdministration: Boolean(gift.edited_at),
+            canReport: !isOwner && gift.moderation_status === 'approved',
 
             ...(isOwner ? {
                 moderationStatus:
@@ -94,10 +98,15 @@ class GiftsService {
             }
         }
 
+        const moderationStatus = gift.type === 'public' && !gift.anonymous
+            ? 'pending'
+            : 'approved';
+
         const id = await GiftsRepository.create(
             senderId,
             {
                 ...gift,
+                moderationStatus,
 
                 title: EncryptionService.encrypt(
                     gift.title,
@@ -111,12 +120,7 @@ class GiftsService {
             }
         );
 
-        return {
-            id,
-            moderationStatus: gift.type === 'public'
-                ? 'pending'
-                : 'approved'
-        };
+        return { id, moderationStatus };
     }
 
     static async getReceived(userId) {
@@ -144,6 +148,32 @@ class GiftsService {
         return gifts.map(
             gift => this.serializeGift(gift, userId)
         );
+    }
+
+    static async report(value, userId, body) {
+        const giftId = validateId(value);
+        fields(body, ['reason']);
+        const description = reason(body.reason);
+
+        try {
+            return await transaction(async connection => {
+                await connection.execute('SELECT id FROM gifts WHERE id = ? FOR UPDATE', [giftId]);
+                const gift = await GiftsRepository.findAccessible(giftId, userId, connection);
+                if (!gift || gift.sender_id === userId) {
+                    throw new AppError('Подарок недоступен для жалобы.', 404, 'GIFT_NOT_FOUND');
+                }
+                const [result] = await connection.execute(
+                    'INSERT INTO gift_reports (gift_id, reporter_id, reason) VALUES (?, ?, ?)',
+                    [giftId, userId, description]
+                );
+                return { id: result.insertId };
+            });
+        } catch (error) {
+            if (error.code === 'ER_DUP_ENTRY') {
+                throw new AppError('Жалоба на этот подарок уже отправлена.', 409, 'REPORT_EXISTS');
+            }
+            throw error;
+        }
     }
 
     static async open(giftId, userId) {

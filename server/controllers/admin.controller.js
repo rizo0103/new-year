@@ -1,74 +1,29 @@
+const AdminService = require('../services/admin.service');
 
-const AdminService =
-    require('../services/admin.service');
-
-const AppError =
-    require('../utils/app-error');
-
-class AdminController {
-    static async getGifts(req, res, next) {
+function respond(operation) {
+    return async (req, res, next) => {
         try {
-            const page = Number(req.query.page || 1);
-
-            if (
-                !Number.isSafeInteger(page) ||
-                page < 1 ||
-                page > 10000
-            ) {
-                throw new AppError(
-                    'Некорректная страница.',
-                    400,
-                    'INVALID_PAGE'
-                );
-            }
-
-            const gifts =
-                await AdminService.getGifts(page);
-
-            res.json({
-                success: true,
-                data: {
-                    gifts,
-                    page
-                }
-            });
+            res.json({ success: true, data: await operation(req) });
         } catch (error) {
             next(error);
         }
-    }
-
-    static async getGift(req, res, next) {
-        try {
-            const gift = await AdminService.getGift(
-                req.params.id,
-                req.user.id
-            );
-
-            res.json({
-                success: true,
-                data: { gift }
-            });
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    static async updateGift(req, res, next) {
-        try {
-            const gift = await AdminService.updateGift(
-                req.params.id,
-                req.user.id,
-                req.body
-            );
-
-            res.json({
-                success: true,
-                data: { gift }
-            });
-        } catch (error) {
-            next(error);
-        }
-    }
+    };
 }
 
-module.exports = AdminController;
+module.exports = {
+    stats: respond(() => AdminService.stats()),
+    activity: respond(req => AdminService.activity(req.query)),
+    getUsers: respond(req => AdminService.getUsers(req.query)),
+    getUser: respond(req => AdminService.getUser(req.params.id)),
+    updateUser: respond(req => AdminService.updateUser(req.params.id, req.user.id, req.body)),
+    getGifts: respond(req => AdminService.getGifts(req.query)),
+    getGift: respond(req => AdminService.getGift(req.params.id, req.user.id)),
+    updateGift: respond(req => AdminService.updateGift(req.params.id, req.user.id, req.body)),
+    revisions: respond(req => AdminService.revisions(req.params.id, req.user.id)),
+    revision: respond(req => AdminService.revision(req.params.id, req.params.version, req.user.id)),
+    getReports: respond(req => AdminService.getReports(req.query)),
+    getReport: respond(req => AdminService.getReport(req.params.id)),
+    updateReport: respond(req => AdminService.updateReport(req.params.id, req.user.id, req.body)),
+    getAudit: respond(req => AdminService.getAudit(req.query)),
+    settings: respond(() => AdminService.settings())
+};

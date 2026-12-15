@@ -14,6 +14,7 @@ const authRoutes = require('./server/routes/auth.routes');
 const AuthService = require('./server/services/auth.service');
 const giftsRoutes = require('./server/routes/gifts.routes');
 const adminRoutes = require('./server/routes/admin.routes');
+const { requireAuth, requireAdmin } = require('./server/middleware/auth.middleware');
 
 
 const app = express();
@@ -93,6 +94,19 @@ app.use('/api/users', usersRoutes);
 app.use('/api/gifts', giftsRoutes);
 app.use('/api/admin', adminRoutes);
 
+app.get('/admin', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+}, sessionMiddleware, requireAuth, requireAdmin, (req, res) => {
+    res.sendFile(path.join(__dirname, 'server', 'views', 'admin.html'));
+}, (error, req, res, next) => {
+    if (error.statusCode === 401) return res.redirect('/login');
+    if (error.statusCode === 403) {
+        return res.status(403).sendFile(path.join(__dirname, 'server', 'views', 'admin-denied.html'));
+    }
+    next(error);
+});
+
 app.get('/api/health', (req, res) => {
 
     if (process.env.NODE_ENV === 'development') {
@@ -150,6 +164,7 @@ app.use('/api', (req, res) => {
 app.use(errorMiddleware);
 
 const authPages = {
+    '/about': 'about.html',
     '/login': 'login.html',
     '/register': 'register.html',
     '/profile': 'profile.html'

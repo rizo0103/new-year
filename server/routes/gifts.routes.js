@@ -11,6 +11,7 @@ const { requireAuth } =
     require('../middleware/auth.middleware');
 
 const router = express.Router();
+const { GIFT_SEND_LIMIT } = require('../config/gift-policy');
 
 router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -22,7 +23,7 @@ router.use(requireAuth);
 const sendLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
 
-    limit: 30,
+    limit: GIFT_SEND_LIMIT,
 
     keyGenerator: req => String(req.user.id),
 
@@ -50,5 +51,6 @@ router.post(
 );
 
 router.post('/:id/open', GiftsController.open);
+router.post('/:id/report', GiftsController.report);
 
 module.exports = router;

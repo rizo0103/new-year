@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS gifts (
         'hidden'
     ) NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    version INT UNSIGNED NOT NULL DEFAULT 1,
+    edited_at TIMESTAMP NULL DEFAULT NULL,
+    edited_by INT UNSIGNED DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    INDEX idx_gifts_sender_created (sender_id, created_at),
+    CONSTRAINT fk_gifts_editor FOREIGN KEY (edited_by) REFERENCES users (id) ON DELETE SET NULL,
     CONSTRAINT fk_gifts_sender FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_gifts_recipient FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT chk_gifts_recipient CHECK (
@@ -117,4 +123,32 @@ CREATE TABLE IF NOT EXISTS gift_audit_logs (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_audit_gift (gift_id, created_at),
     INDEX idx_audit_admin (admin_id, created_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_revisions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    gift_id INT UNSIGNED NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    moderation_status ENUM('pending', 'approved', 'hidden') NOT NULL,
+    admin_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_gift_revision (gift_id, version),
+    INDEX idx_gift_revisions_created (created_at),
+    CONSTRAINT fk_revision_gift FOREIGN KEY (gift_id) REFERENCES gifts (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT UNSIGNED NOT NULL,
+    action ENUM('view', 'edit', 'approve', 'hide', 'restore', 'block', 'unblock', 'review', 'dismiss') NOT NULL,
+    target_type ENUM('gift', 'user', 'report') NOT NULL,
+    target_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(500) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_admin_audit_target (target_type, target_id, created_at),
+    INDEX idx_admin_audit_admin (admin_id, created_at),
+    INDEX idx_admin_audit_created (created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

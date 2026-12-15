@@ -27,6 +27,8 @@ class ProfilePage {
     }
 
     render() {
+        document.getElementById('profile-admin-link').hidden = this.user.role !== 'admin';
+
         this.elements.avatar.replaceChildren(
             UIAvatar.create(this.user, 'xl')
         );
@@ -129,10 +131,22 @@ class ProfilePage {
         }
     }
 
-    logout() {
-        this.elements.status.textContent =
-            'Серверные сессии пока не подключены. ' +
-            'Это предварительная версия профиля.';
+    async logout() {
+        const { logout } = this.elements;
+        const status = document.getElementById('logout-status');
+        if (logout.disabled) return;
+
+        logout.disabled = true;
+        status.textContent = 'Выходим из аккаунта…';
+
+        try {
+            await API.post('/auth/logout');
+            Session.setUser(null);
+            window.location.replace('/login');
+        } catch (error) {
+            status.textContent = error.message;
+            logout.disabled = false;
+        }
     }
 
     bindEvents() {

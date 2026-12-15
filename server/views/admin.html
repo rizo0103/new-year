@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Администрирование · New Year 2027</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/ui/index.css">
+    <link rel="stylesheet" href="/css/admin/index.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/session.js" defer></script>
+    <script src="/js/ui/avatar.js" defer></script>
+    <script src="/js/admin/ui.js" defer></script>
+    <script src="/js/admin/dashboard.js" defer></script>
+    <script src="/js/admin/directory.js" defer></script>
+    <script src="/js/admin/details.js" defer></script>
+    <script src="/js/admin/admin.js" defer></script>
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <button class="button button-secondary admin-menu-toggle" id="admin-menu-toggle" type="button" aria-controls="admin-nav" aria-expanded="false" aria-label="Меню">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a class="admin-brand" href="/">New Year 2027</a>
+        <span class="admin-header-label">Администрирование</span>
+        <a class="admin-site" href="/">На сайт</a>
+        <details class="admin-account">
+            <summary><span id="admin-avatar"></span><span id="admin-account-name">Аккаунт</span></summary>
+            <div class="admin-account-menu">
+                <a href="/profile">Профиль</a>
+                <button type="button" id="admin-logout">Выйти</button>
+            </div>
+        </details>
+    </header>
+    <div class="admin-layout">
+        <nav class="admin-nav" id="admin-nav" aria-label="Управление"></nav>
+        <main class="admin-content" id="admin-main">
+            <p class="admin-breadcrumb" id="admin-breadcrumb"></p>
+            <h1 id="admin-title" tabindex="-1"></h1>
+            <p id="admin-notice" role="status" hidden></p>
+            <section id="admin-section" aria-labelledby="admin-title"></section>
+        </main>
+    </div>
+    <dialog id="admin-dialog" aria-labelledby="admin-dialog-title">
+        <div class="admin-dialog-heading">
+            <h2 id="admin-dialog-title"></h2>
+            <button class="button button-secondary" id="admin-close" type="button">Закрыть</button>
+        </div>
+        <div id="admin-dialog-body"></div>
+        <p id="admin-dialog-status" role="status" hidden></p>
+    </dialog>
+</body>
+</html>

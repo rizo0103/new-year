@@ -67,6 +67,15 @@ class GiftsController {
         }
     }
 
+    static async report(req, res, next) {
+        try {
+            const report = await GiftsService.report(req.params.id, req.user.id, req.body);
+            res.status(201).json({ success: true, data: { report } });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     static async open(req, res, next) {
         try {
             const gift = await GiftsService.open(

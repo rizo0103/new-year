@@ -60,9 +60,7 @@ class GiftsRepository {
                 gift.title,
                 gift.message,
                 gift.anonymous ? 1 : 0,
-                gift.type === 'public'
-                    ? 'pending'
-                    : 'approved'
+                gift.moderationStatus
             ]
         );
 
@@ -121,8 +119,8 @@ class GiftsRepository {
         return rows;
     }
 
-    static async findAccessible(giftId, userId) {
-        const [rows] = await pool.execute(
+    static async findAccessible(giftId, userId, executor = pool) {
+        const [rows] = await executor.execute(
             `
                 ${SELECT_FIELDS}
 
