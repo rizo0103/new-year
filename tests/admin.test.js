@@ -77,7 +77,10 @@ test('admin HTTP authorization, gift history, conflicts and report access', asyn
     require('../server/config/database');
     mysql.createPool = createPool;
     mockModule('../server/config/session', { sessionName: 'test', cookieOptions: {} });
-    mockModule('../server/repositories/users.repository', { findById: async id => users[id] });
+    mockModule('../server/repositories/users.repository', {
+        findById: async id => users[id],
+        findDiscoverable: async () => [users[1]]
+    });
     // Keep the real route, service, validation and middleware, with database I/O supplied in memory.
     const GiftsRepository = require('../server/repositories/gifts.repository');
     const findAccessible = GiftsRepository.findAccessible;
@@ -111,13 +114,15 @@ test('admin HTTP authorization, gift history, conflicts and report access', asyn
     assert.equal((await request('/admin/gifts', 0)).status, 401);
     assert.equal((await request('/admin/gifts', 2)).status, 403);
     assert.equal((await request('/admin/gifts', 3)).status, 401);
-    const publicGift = { type: 'public', style: 'cranberry', title: 'Заголовок', message: 'Поздравление' };
-    for (const [anonymous, status] of [[true, 'approved'], [false, 'pending']]) {
-        const created = await request('/gifts', 2, 'POST', { ...publicGift, anonymous });
-        assert.equal(created.status, 201);
-        assert.equal((await created.json()).data.gift.moderationStatus, status);
-        const [, values] = calls.findLast(([sql]) => sql.startsWith('INSERT INTO gifts '));
-        assert.equal(values.at(-1), status);
+    const greeting = { style: 'cranberry', title: 'Заголовок', message: 'Поздравление' };
+    for (const [type, recipientId] of [['public', null], ['personal', 1]]) {
+        for (const anonymous of [true, false]) {
+            const created = await request('/gifts', 2, 'POST', { ...greeting, type, recipientId, anonymous });
+            assert.equal(created.status, 201);
+            assert.equal((await created.json()).data.gift.moderationStatus, 'approved');
+            const [, values] = calls.findLast(([sql]) => sql.startsWith('INSERT INTO gifts '));
+            assert.equal(values.at(-1), 'approved');
+        }
     }
     const listing = await request('/admin/gifts?q=%27%20OR%201%3D1', 1);
     assert.equal(listing.headers.get('cache-control'), 'no-store');

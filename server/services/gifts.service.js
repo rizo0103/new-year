@@ -98,9 +98,7 @@ class GiftsService {
             }
         }
 
-        const moderationStatus = gift.type === 'public' && !gift.anonymous
-            ? 'pending'
-            : 'approved';
+        const moderationStatus = 'approved';
 
         const id = await GiftsRepository.create(
             senderId,

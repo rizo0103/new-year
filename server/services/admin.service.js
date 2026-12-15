@@ -181,7 +181,7 @@ class AdminService {
             environment: process.env.NODE_ENV === 'production' ? 'production' : 'development',
             database, encryption: true, algorithm: 'AES-256-GCM',
             giftSendLimit: GIFT_SEND_LIMIT,
-            moderation: 'Анонимные публичные поздравления публикуются сразу. Публичные поздравления с указанным автором проходят проверку.',
+            moderation: 'Новые публичные поздравления публикуются сразу после отправки.',
             timezone: 'Asia/Dushanbe', revisionsRetentionDays: 180
         };
     }

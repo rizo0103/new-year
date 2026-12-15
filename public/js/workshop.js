@@ -342,15 +342,12 @@ class GiftWorkshop {
             'Отправляем поздравление...';
 
         try {
-            const { gift } = await API.post(
+            await API.post(
                 '/gifts',
                 data
             );
 
-            status.textContent =
-                gift.moderationStatus === 'pending'
-                    ? 'Поздравление отправлено на модерацию.'
-                    : 'Подарок успешно отправлен!';
+            status.textContent = 'Подарок успешно отправлен!';
 
             window.location.assign('/gifts?tab=sent');
 

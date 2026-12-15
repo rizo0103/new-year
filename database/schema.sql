@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS gifts (
         'pending',
         'approved',
         'hidden'
-    ) NOT NULL DEFAULT 'pending',
+    ) NOT NULL DEFAULT 'approved',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     version INT UNSIGNED NOT NULL DEFAULT 1,
     edited_at TIMESTAMP NULL DEFAULT NULL,
